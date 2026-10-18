@@ -1,5 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
-import { useReducedMotion } from 'framer-motion'
+import { useEffect, useRef } from 'react'
 import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import './cinematic-scroll.css'
@@ -9,18 +8,16 @@ const frameCount = 246
 const clamp = (value: number) => Math.max(0, Math.min(1, value))
 
 /** A bounded decoded-frame cache keeps a 4K film practical on mobile devices. */
-export function CinematicScroll() {
+export function CinematicScroll({ disabled, onToggle }: { disabled: boolean; onToggle: () => void }) {
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const rootRef = useRef<HTMLDivElement>(null)
-  const reduced = useReducedMotion()
-  const [paused, setPaused] = useState(false)
 
   useEffect(() => {
     const canvas = canvasRef.current
     const root = rootRef.current
     const context = canvas?.getContext('2d', { alpha: false })
     if (!canvas || !root || !context) return
-    const staticMode = reduced || paused
+    const staticMode = disabled
     const mobile = matchMedia('(max-width: 760px)').matches
     const variant = mobile ? 'mobile' : 'desktop'
     const cache = new Map<number, HTMLImageElement>()
@@ -80,7 +77,11 @@ export function CinematicScroll() {
     }
     const measure = () => {
       const maximum = ScrollTrigger.maxScroll(window)
-      checkpoints = ['home', 'about', 'projects', 'experience', 'contact'].map(id => id === 'home' ? 0 : Math.min(maximum, Math.max(0, (document.getElementById(id)?.getBoundingClientRect().top ?? 0) + window.scrollY - 80)))
+      checkpoints = ['home', 'about', 'projects', 'experience', 'contact'].map(id => {
+        const section = document.getElementById(id)
+        const anchor = section?.parentElement?.classList.contains('pin-spacer') ? section.parentElement : section
+        return id === 'home' ? 0 : Math.min(maximum, Math.max(0, (anchor?.getBoundingClientRect().top ?? 0) + window.scrollY - 80))
+      })
       checkpoints.push(maximum)
     }
     const update = (scroll: number) => {
@@ -106,30 +107,21 @@ export function CinematicScroll() {
     }
     resize()
     const animations = gsap.context(() => {
-      ScrollTrigger.create({ start: 0, end: () => ScrollTrigger.maxScroll(window), onUpdate: self => update(self.scroll()), onRefresh: () => { measure(); update(window.scrollY) } })
-      if (staticMode) return
-      const intro = document.querySelector('.cinematic-intro')
-      if (intro) {
-        const timeline = gsap.timeline({ scrollTrigger: { trigger: intro, start: 'top top', end: 'bottom bottom', scrub: .45 } })
-        timeline.to('.hero-content', { autoAlpha: 0, scale: .94, filter: 'blur(8px)', duration: .3 }, .05)
-          .fromTo('.film-title', { autoAlpha: 0, y: 55 }, { autoAlpha: 1, y: 0, duration: .25 }, .32)
-          .to('.film-title', { autoAlpha: 0, y: -45, duration: .2 }, .8)
-          .fromTo(root, { '--letterbox': '0%' }, { '--letterbox': '7%', duration: .4 }, 0)
-      }
-      document.querySelectorAll<HTMLElement>('.section-shell').forEach(section => {
-        gsap.fromTo(section, { y: 65, scale: .97 }, { y: 0, scale: 1, ease: 'none', scrollTrigger: { trigger: section, start: 'top bottom', end: 'top 30%', scrub: .5 } })
-      })
-      gsap.fromTo('.manifesto h2', { xPercent: -8 }, { xPercent: 3, ease: 'none', scrollTrigger: { trigger: '.manifesto', start: 'top bottom', end: 'bottom top', scrub: .6 } })
+      ScrollTrigger.create({ start: 0, end: () => ScrollTrigger.maxScroll(window), onUpdate: self => update(self.scroll()) })
     })
+    const refresh = () => { measure(); update(window.scrollY) }
+    ScrollTrigger.addEventListener('refresh', refresh)
+    refresh()
     window.addEventListener('resize', resize)
     return () => {
       disposed = true
       cancelAnimationFrame(raf)
       window.removeEventListener('resize', resize)
+      ScrollTrigger.removeEventListener('refresh', refresh)
       animations.revert()
       cache.clear()
     }
-  }, [reduced, paused])
+  }, [disabled])
 
   return <>
     <div ref={rootRef} className="cinematic-world" aria-hidden="true">
@@ -138,6 +130,6 @@ export function CinematicScroll() {
       <div className="film-letterbox film-letterbox-top"/><div className="film-letterbox film-letterbox-bottom"/>
       <div className="film-telemetry"><span><i/> SCROLL SEQUENCE</span><span className="film-frame">001 / 246</span><div className="film-timeline"><i/></div></div>
     </div>
-    {!reduced && <button className="film-motion-toggle" onClick={() => setPaused(value => !value)} aria-pressed={paused}>{paused ? 'Enable cinematic motion' : 'Pause cinematic motion'}</button>}
+    <button className="film-motion-toggle" onClick={onToggle} aria-pressed={disabled}>{disabled ? 'Enable cinematic motion' : 'Pause cinematic motion'}</button>
   </>
 }

@@ -1,5 +1,4 @@
 import { useEffect, useRef, useState } from 'react'
-import { useReducedMotion } from 'framer-motion'
 import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import { ArrowDown, ArrowUpRight } from 'lucide-react'
@@ -16,10 +15,10 @@ const sectors = [
   { id: 'contact', label: 'Team radio', short: 'Radio', distance: .9, x: 100, y: -50, scale: 1.15, rotation: -8 },
 ]
 
-export function CircuitJourney() {
+export function CircuitJourney({ disabled }: { disabled: boolean }) {
   const root = useRef<HTMLDivElement>(null)
   const [sector, setSector] = useState(0)
-  const reduced = useReducedMotion()
+  const reduced = disabled
 
   useEffect(() => {
     const element = root.current
@@ -36,7 +35,11 @@ export function CircuitJourney() {
     let disposed = false
     const measure = () => {
       const maximum = ScrollTrigger.maxScroll(window)
-      offsets = sectors.map(s => s.id === 'home' ? 0 : Math.min(maximum, Math.max(0, (document.getElementById(s.id)?.getBoundingClientRect().top ?? 0) + window.scrollY - 88)))
+      offsets = sectors.map(s => {
+        const section = document.getElementById(s.id)
+        const anchor = section?.parentElement?.classList.contains('pin-spacer') ? section.parentElement : section
+        return s.id === 'home' ? 0 : Math.min(maximum, Math.max(0, (anchor?.getBoundingClientRect().top ?? 0) + window.scrollY - 88))
+      })
     }
     element.querySelectorAll<SVGGElement>('[data-checkpoint]').forEach((node, index) => {
       const point = path.getPointAtLength(sectors[index % sectors.length].distance * length)
@@ -70,25 +73,14 @@ export function CircuitJourney() {
     }
     const context = gsap.context(() => {
       measure()
-      const proxy = { scroll: window.scrollY }
-      gsap.fromTo(proxy, { scroll: 0 }, {
-        scroll: () => ScrollTrigger.maxScroll(window), ease: 'none',
-        onUpdate: () => paint(proxy.scroll),
-        scrollTrigger: {
-          start: 0, end: () => ScrollTrigger.maxScroll(window),
-          scrub: reduced ? true : .65, invalidateOnRefresh: true,
-          onRefresh: self => { measure(); paint(self.scroll()) },
-        },
+      ScrollTrigger.create({
+        start: 0, end: () => ScrollTrigger.maxScroll(window),
+        onUpdate: self => paint(self.scroll()),
       })
-      if (!reduced) {
-        document.querySelectorAll<HTMLElement>('.section-label').forEach(label => {
-          gsap.fromTo(label, { clipPath: 'inset(0 100% 0 0)' }, {
-            clipPath: 'inset(0 0% 0 0)', ease: 'none',
-            scrollTrigger: { trigger: label, start: 'top 92%', end: 'top 65%', scrub: .4 },
-          })
-        })
-      }
     }, element)
+    const refresh = () => { measure(); paint(window.scrollY) }
+    ScrollTrigger.addEventListener('refresh', refresh)
+    refresh()
     // Filters, expanded experience, images and fonts can all change sector positions.
     const observer = new ResizeObserver(() => {
       cancelAnimationFrame(refreshFrame)
@@ -100,6 +92,7 @@ export function CircuitJourney() {
     return () => {
       disposed = true
       observer.disconnect()
+      ScrollTrigger.removeEventListener('refresh', refresh)
       cancelAnimationFrame(refreshFrame)
       context.revert()
     }

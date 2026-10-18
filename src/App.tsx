@@ -1,5 +1,6 @@
-import { useId, useRef, useState, type ReactNode } from 'react'
-import { motion, useReducedMotion, useScroll, useTransform } from 'framer-motion'
+import { useId, useState, type ReactNode } from 'react'
+import { motion, useScroll } from 'framer-motion'
+import { useMotionPreference } from './hooks/useMotionPreference'
 import { ArrowDown, ArrowUpRight, ArrowUp, Plus, Minus, Code2, Radio, Layers } from 'lucide-react'
 import { getProjects, projectFilters } from './data/projects'
 import { getExperience } from './data/experience'
@@ -10,12 +11,11 @@ import './portfolio.css'
 import { CircuitJourney } from './components/layout/CircuitJourney'
 import { CinematicScroll } from './components/layout/CinematicScroll'
 import { DisciplineGrid } from './components/sections/DisciplineGrid'
+import { SceneDirector } from './components/layout/SceneDirector'
+import './components/layout/scenes.css'
 
-const ease = [0.22, 1, 0.36, 1] as const
-
-function Reveal({ children, className = '', delay = 0 }: { children: ReactNode; className?: string; delay?: number }) {
-  const reduced = useReducedMotion()
-  return <motion.div className={className} initial={reduced ? false : { opacity: 0, y: 36 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, amount: 0.12 }} transition={{ duration: 0.8, delay, ease }}>{children}</motion.div>
+function Reveal({ children, className = '' }: { children: ReactNode; className?: string; delay?: number }) {
+  return <div className={className}>{children}</div>
 }
 
 function Circuit({ className = '' }: { className?: string }) {
@@ -34,16 +34,12 @@ function ProjectVisual({ project, index }: { project: Project; index: number }) 
 }
 
 function ProjectCard({ project, index }: { project: Project; index: number }) {
-  const ref = useRef<HTMLElement>(null)
-  const reduced = useReducedMotion()
-  const { scrollYProgress } = useScroll({ target: ref, offset: ['start end', 'end start'] })
-  const y = useTransform(scrollYProgress, [0, 1], [24, -24])
   const links = [['View project', project.liveUrl], ['Source code', project.githubUrl]].filter(([, href]) => /^https?:\/\//.test(href))
-  return <motion.article ref={ref} className="project-card" initial={reduced ? false : { opacity: 0, y: 45 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, amount: 0.1 }} transition={{ duration: 0.7, ease }}>
-    <div className="project-preview"><motion.div className="project-parallax" style={{ y: reduced ? 0 : y }}><ProjectVisual project={project} index={index}/></motion.div><span className="project-number">0{index + 1}</span></div>
+  return <article className="project-card">
+    <div className="project-preview"><div className="project-parallax"><ProjectVisual project={project} index={index}/></div><span className="project-number">0{index + 1}</span></div>
     <div className="project-info"><div><span className="eyebrow">{project.category} development</span><h3>{project.title}</h3></div><span className="project-arrow"><ArrowUpRight size={27}/></span></div>
     {project.description && <p>{project.description}</p>}<div className="project-bottom"><div className="tags">{project.tech.map(tech => <span key={tech}>{tech}</span>)}</div><div className="project-links">{links.length ? links.map(([label, href]) => <a key={label} href={href} target="_blank" rel="noreferrer">{label}<ArrowUpRight size={14}/></a>) : <span className="micro">Preview only</span>}</div></div>
-  </motion.article>
+  </article>
 }
 
 export default function App() {
@@ -51,23 +47,23 @@ export default function App() {
   const [expanded, setExpanded] = useState<string | null>(null)
   const [projects] = useState(getProjects)
   const [experience] = useState(getExperience)
-  const reduced = useReducedMotion()
-  const heroRef = useRef<HTMLElement>(null)
+  const reduced = useMotionPreference()
+  const [motionPaused, setMotionPaused] = useState(false)
+  const motionDisabled = !!reduced || motionPaused
   const { scrollYProgress } = useScroll()
-  const { scrollYProgress: heroProgress } = useScroll({ target: heroRef, offset: ['start start', 'end start'] })
-  const heroY = useTransform(heroProgress, [0, 1], [0, 130])
 
-  return <div className="portfolio">
+  return <div className="portfolio" data-motion={motionDisabled ? 'off' : 'on'}>
     <a className="skip-link" href="#about">Skip to content</a>
     <motion.div className="reading-progress" style={{ scaleX: scrollYProgress }}/>
-    <CircuitJourney />
-    <CinematicScroll />
+    <CircuitJourney disabled={motionDisabled} />
+    <CinematicScroll disabled={motionDisabled} onToggle={() => setMotionPaused(value => !value)} />
+    <SceneDirector disabled={motionDisabled} projectKey={filter} />
     <main>
       <div className="cinematic-intro">
-      <section id="home" className="hero" ref={heroRef}>
+      <section id="home" className="hero">
         <div className="hero-grid" aria-hidden="true"/>
         <div className="hero-topline"><span><i className="status-dot"/> AVAILABLE FOR COLLABORATIONS</span><span>PORTFOLIO / 2026</span></div>
-        <motion.div className="hero-content" style={{ y: reduced ? 0 : heroY }}><Reveal><p className="eyebrow">DEVELOPER. DESIGNER. DRIVEN.</p><h1>NIGEL<br/><span>FERNANDES</span></h1></Reveal><Reveal delay={0.12}><div className="hero-intro"><span className="red-line"/><p>Engineered for performance.<br/>Designed to make you <em>feel something.</em></p></div><div className="hero-actions"><a className="button button-red" href="#projects">Explore my work <ArrowUpRight size={19}/></a><a className="text-link" href="#about">Meet the driver <ArrowDown size={16}/></a></div></Reveal></motion.div>
+        <div className="hero-content"><Reveal><p className="eyebrow">DEVELOPER. DESIGNER. DRIVEN.</p><h1><span className="hero-name-first">NIGEL</span><span className="hero-name-last">FERNANDES</span></h1></Reveal><Reveal><div className="hero-intro"><span className="red-line"/><p>Engineered for performance.<br/>Designed to make you <em>feel something.</em></p></div><div className="hero-actions"><a className="button button-red" href="#projects">Explore my work <ArrowUpRight size={19}/></a><a className="text-link" href="#about">Meet the driver <ArrowDown size={16}/></a></div></Reveal></div>
         <div className="hero-bottom"><a href="#about"><span className="scroll-icon"><ArrowDown size={16}/></span>SCROLL TO EXPLORE</a><span className="hero-coordinate">CRAFT × CODE × A LITTLE ADRENALINE</span><span className="hero-number">#19<span>ALWAYS PUSHING.</span></span></div>
         <div className="film-title" aria-hidden="true"><p>CRAFT. CONTROL. COMMITMENT.</p><h2>PRECISION<br/>IN <em>MOTION.</em></h2><span>EVERY DETAIL. EVERY FRAME. EVERY EXPERIENCE.</span></div>
       </section>
