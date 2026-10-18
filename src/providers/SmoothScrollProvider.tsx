@@ -1,4 +1,4 @@
-import { cancelFrame, frame } from 'framer-motion'
+import { cancelFrame, frame, useReducedMotion } from 'framer-motion'
 import { ReactLenis, type LenisRef } from 'lenis/react'
 import { useEffect, useRef, type ReactNode } from 'react'
 import { LENIS_OPTIONS } from '../config/lenis'
@@ -9,6 +9,7 @@ import { LENIS_OPTIONS } from '../config/lenis'
  */
 export function SmoothScrollProvider({ children }: { children: ReactNode }) {
   const lenisRef = useRef<LenisRef>(null)
+  const reducedMotion = useReducedMotion()
 
   useEffect(() => {
     function update(data: { timestamp: number }) {
@@ -20,7 +21,7 @@ export function SmoothScrollProvider({ children }: { children: ReactNode }) {
   }, [])
 
   return (
-    <ReactLenis root options={LENIS_OPTIONS} ref={lenisRef}>
+    <ReactLenis root options={{ ...LENIS_OPTIONS, smoothWheel: !reducedMotion, duration: 1.15, anchors: { offset: 0, duration: 1.15, immediate: !!reducedMotion } }} ref={lenisRef}>
       {children}
     </ReactLenis>
   )
