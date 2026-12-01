@@ -5,8 +5,8 @@ import type { ExperienceItem } from '../../types'
 import { cn } from '../../utils/cn'
 import { SectionHeading } from '../ui/SectionHeading'
 
-const TRACK_PATH =
-  'M 80 0 C 200 80, 0 160, 80 240 S 200 400, 80 480 S 0 640, 80 720 S 200 880, 80 960'
+const CIRCUIT_LOOP =
+  'M 36 140 C 20 96, 26 48, 72 38 L 154 24 C 194 18, 224 44, 218 84 L 204 128 C 198 148, 212 162, 232 168 C 254 174, 258 202, 234 214 L 166 236 C 142 244, 120 228, 108 208 C 94 184, 62 184, 44 166 Z'
 
 export function Experience() {
   const sectionRef = useRef<HTMLElement>(null)
@@ -18,8 +18,14 @@ export function Experience() {
     offset: ['start 0.75', 'end 0.35'],
   })
 
-  const carOffset = useTransform(scrollYProgress, [0, 1], ['0%', '100%'])
   const trackDraw = useTransform(scrollYProgress, [0, 1], [0, 1])
+
+  const activeMobileItem =
+    allExperience.find((item) => item.id === expandedId) ?? allExperience[0]
+  const activeMobileIndex = Math.max(
+    0,
+    allExperience.findIndex((item) => item.id === activeMobileItem?.id),
+  )
 
   return (
     <section
@@ -33,45 +39,175 @@ export function Experience() {
         subtitle="Follow the racing line — the car activates each pit stop and milestone as you scroll."
       />
 
-      <div className="relative min-h-[600px]">
-        <svg
-          className="pointer-events-none absolute left-0 top-0 hidden h-full w-40 lg:block"
-          viewBox="0 0 160 960"
-          preserveAspectRatio="none"
-          aria-hidden
-        >
-          <path
-            d={TRACK_PATH}
-            fill="none"
-            stroke="rgba(255,255,255,0.1)"
-            strokeWidth="4"
-            strokeDasharray="6 10"
-          />
-          <motion.path
-            d={TRACK_PATH}
-            fill="none"
-            stroke="#E10600"
-            strokeWidth="4"
-            strokeLinecap="round"
-            style={{ pathLength: trackDraw }}
-          />
-        </svg>
+      {/* Mobile Interactive Pit-Wall Lap Selector */}
+      <div className="lg:hidden">
+        <div className="mb-4 flex items-center justify-between">
+          <span className="font-mono-data text-[10px] uppercase tracking-[0.2em] text-zinc-500">
+            Select Sector
+          </span>
+          <span className="font-mono-data text-[10px] uppercase tracking-[0.2em] text-[#d4ff00]">
+            Stop {String(activeMobileIndex + 1).padStart(2, '0')} /{' '}
+            {String(allExperience.length).padStart(2, '0')}
+          </span>
+        </div>
 
-        <motion.div
-          className="pointer-events-none absolute left-4 top-0 z-20 hidden h-9 w-9 lg:block"
-          style={{
-            offsetPath: `path("${TRACK_PATH}")`,
-            offsetDistance: carOffset,
-            offsetRotate: 'auto',
-          }}
-          aria-hidden
-        >
-          <div className="flex h-9 w-9 items-center justify-center rounded-sm bg-[#E10600] font-display text-[10px] font-black text-white shadow-[0_0_20px_#E10600]">
-            ▶
+        {/* Lap pills + mini racing line */}
+        <div className="relative mb-5">
+          <div className="flex gap-2 overflow-x-auto pb-2">
+            {allExperience.map((item, idx) => {
+              const isSelected = item.id === activeMobileItem?.id
+              return (
+                <button
+                  key={item.id}
+                  type="button"
+                  onClick={() => setExpandedId(item.id)}
+                  className={cn(
+                    'flex shrink-0 cursor-pointer items-center gap-2 rounded-sm border px-3 py-2 font-mono-data text-[11px] uppercase tracking-wider transition-all',
+                    isSelected
+                      ? 'border-[#E10600] bg-[#E10600]/20 text-white shadow-[0_0_16px_rgba(225,6,0,0.28)]'
+                      : 'border-white/10 bg-neutral-900/80 text-zinc-400 hover:border-white/25 hover:text-zinc-200',
+                  )}
+                >
+                  <span
+                    className={cn(
+                      'h-1.5 w-1.5 rounded-full',
+                      isSelected ? 'bg-[#d4ff00] shadow-[0_0_8px_#d4ff00]' : 'bg-zinc-600',
+                    )}
+                  />
+                  <span>Lap {42 - idx * 14}</span>
+                </button>
+              )
+            })}
           </div>
-        </motion.div>
+          <div className="h-1 overflow-hidden rounded-full bg-neutral-800">
+            <motion.div
+              className="h-full bg-gradient-to-r from-[#E10600] to-[#d4ff00]"
+              animate={{
+                width: `${((activeMobileIndex + 1) / Math.max(1, allExperience.length)) * 100}%`,
+              }}
+              transition={{ type: 'spring', stiffness: 220, damping: 26 }}
+            />
+          </div>
+        </div>
 
-        <div className="relative space-y-6 lg:ml-44">
+        {activeMobileItem && (
+          <AnimatePresence mode="wait">
+            <motion.div
+              key={activeMobileItem.id}
+              initial={{ opacity: 0, x: 18 }}
+              animate={{ opacity: 1, x: 0 }}
+              exit={{ opacity: 0, x: -18 }}
+              transition={{ duration: 0.25, ease: [0.16, 1, 0.3, 1] }}
+              className="glass-pit rounded-sm border border-[#d4ff00]/40 p-5"
+            >
+              <div className="mb-3 flex flex-wrap items-center gap-2">
+                <span className="bg-[#E10600] px-2.5 py-0.5 font-mono-data text-[10px] font-bold uppercase text-white">
+                  Lap {42 - activeMobileIndex * 14}
+                </span>
+                <span className="font-mono-data text-xs text-zinc-400">
+                  {activeMobileItem.period}
+                </span>
+              </div>
+              <h3 className="font-display text-lg font-bold uppercase tracking-wide text-white">
+                {activeMobileItem.role}
+              </h3>
+              <p className="mt-1 font-mono-data text-sm text-[#d4ff00]">
+                {activeMobileItem.company}
+              </p>
+              <p className="mt-3 text-sm leading-relaxed text-zinc-300">
+                {activeMobileItem.summary}
+              </p>
+              <ul className="mt-4 space-y-2 border-t border-white/10 pt-4">
+                {activeMobileItem.details.map((detail) => (
+                  <li key={detail} className="flex gap-2 text-xs leading-relaxed text-zinc-400">
+                    <span className="mt-1 text-[#E10600]" aria-hidden>
+                      ▸
+                    </span>
+                    <span>{detail}</span>
+                  </li>
+                ))}
+              </ul>
+            </motion.div>
+          </AnimatePresence>
+        )}
+      </div>
+
+      <div className="hidden lg:grid lg:grid-cols-[290px_1fr] lg:items-start lg:gap-10">
+        {/* Sticky Left Pit-Wall Circuit Map */}
+        <aside className="glass-pit sticky top-28 rounded-sm border border-white/10 p-5">
+          <div className="mb-3 flex items-center justify-between font-mono-data text-[10px] uppercase tracking-[0.22em]">
+            <span className="text-zinc-400">Sector Telemetry</span>
+            <span className="text-[#d4ff00]">
+              {String(activeMobileIndex + 1).padStart(2, '0')} /{' '}
+              {String(allExperience.length).padStart(2, '0')}
+            </span>
+          </div>
+
+          <div className="relative mb-4 rounded-sm border border-white/5 bg-neutral-950/80 p-3">
+            <svg viewBox="0 0 280 260" className="h-44 w-full" aria-hidden>
+              <path
+                d={CIRCUIT_LOOP}
+                fill="none"
+                stroke="rgba(255,255,255,0.12)"
+                strokeWidth="5"
+                strokeLinejoin="round"
+              />
+              <motion.path
+                d={CIRCUIT_LOOP}
+                fill="none"
+                stroke="#E10600"
+                strokeWidth="4"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                style={{ pathLength: trackDraw }}
+              />
+              <circle cx="36" cy="140" r="5" fill="#d4ff00" />
+              <circle cx="154" cy="24" r="4" fill="#E10600" />
+              <circle cx="234" cy="214" r="4" fill="#ffffff" />
+            </svg>
+            <div className="mt-2 flex items-center justify-between font-mono-data text-[9px] uppercase tracking-widest text-zinc-500">
+              <span>Start / Finish</span>
+              <span>Pit Wall Sync</span>
+            </div>
+          </div>
+
+          <div className="space-y-1.5">
+            {allExperience.map((item, idx) => {
+              const isSelected = item.id === expandedId
+              return (
+                <button
+                  key={item.id}
+                  type="button"
+                  onClick={() => setExpandedId(item.id)}
+                  className={cn(
+                    'flex w-full cursor-pointer items-center justify-between rounded-sm border px-3 py-2 text-left transition-all',
+                    isSelected
+                      ? 'border-[#d4ff00]/50 bg-neutral-900 text-white'
+                      : 'border-transparent bg-transparent text-zinc-500 hover:border-white/10 hover:bg-white/[0.02] hover:text-zinc-300',
+                  )}
+                >
+                  <div className="min-w-0 pr-2">
+                    <span className="block font-mono-data text-[9px] uppercase tracking-widest text-[#E10600]">
+                      Lap {42 - idx * 14}
+                    </span>
+                    <span className="block truncate font-display text-xs font-bold uppercase tracking-wide">
+                      {item.company}
+                    </span>
+                  </div>
+                  <span
+                    className={cn(
+                      'h-1.5 w-1.5 shrink-0 rounded-full',
+                      isSelected ? 'bg-[#d4ff00] shadow-[0_0_8px_#d4ff00]' : 'bg-zinc-700',
+                    )}
+                  />
+                </button>
+              )
+            })}
+          </div>
+        </aside>
+
+        {/* Right Column: Milestone Cards */}
+        <div className="space-y-5">
           {allExperience.map((item, index) => (
             <CircuitStop
               key={item.id}
@@ -83,13 +219,6 @@ export function Experience() {
               onToggle={() => setExpandedId(expandedId === item.id ? null : item.id)}
             />
           ))}
-        </div>
-
-        <div className="mt-8 h-1 overflow-hidden rounded-sm bg-neutral-800 lg:hidden">
-          <motion.div
-            className="h-full w-full origin-left bg-gradient-to-r from-[#E10600] to-[#d4ff00]"
-            style={{ scaleX: scrollYProgress }}
-          />
         </div>
       </div>
     </section>

@@ -2,10 +2,10 @@ import { motion } from 'framer-motion'
 import { useState } from 'react'
 import { skills } from '../../data/skills'
 import { SectionHeading } from '../ui/SectionHeading'
-import { TelemetryGauge } from '../ui/TelemetryGauge'
 
 export function About() {
   const [radioFeedActive, setRadioFeedActive] = useState(false)
+  const [selectedSkill, setSelectedSkill] = useState<string | null>(null)
 
   return (
     <section id="about" className="section-padding relative mx-auto max-w-6xl">
@@ -39,7 +39,7 @@ export function About() {
               <img
                 src="/pfp.jpg"
                 alt="Driver profile"
-                className="absolute inset-0 h-full w-full object-cover opacity-80 grayscale transition-all duration-300 group-hover:opacity-100 group-hover:grayscale-0"
+                className="absolute inset-0 h-full w-full object-cover"
               />
 
               <div
@@ -66,12 +66,6 @@ export function About() {
 
               {/* Scanline / matrix overlay - sits on top of the image */}
               <div className="absolute inset-0 z-10 bg-[repeating-linear-gradient(0deg,transparent,transparent_2px,rgba(255,255,255,0.03)_2px,rgba(255,255,255,0.03)_4px)] pointer-events-none" />
-
-              {/* Footer telemetry badges (preserve exact text) */}
-              <div className="absolute bottom-0 left-0 right-0 z-20 flex justify-between bg-neutral-950/90 px-3 py-2 font-mono-data text-[10px] uppercase text-zinc-500">
-                <span>Tire: Soft</span>
-                <span>Fuel: 100%</span>
-              </div>
             </div>
           </div>
         </motion.div>
@@ -91,13 +85,106 @@ export function About() {
             Combining an analytical engineering mindset with multi-domain productivity
           </p>
 
-          <h3 className="mt-10 mb-4 font-display text-sm font-bold uppercase tracking-[0.2em] text-[#E10600]">
-            Systems Telemetry
-          </h3>
-          <ul className="grid gap-3 sm:grid-cols-2">
-            {skills.map((skill, i) => (
-              <TelemetryGauge key={skill.name} {...skill} index={i} />
-            ))}
+          <div className="mt-10 mb-4 flex items-center justify-between">
+            <h3 className="font-display text-sm font-bold uppercase tracking-[0.2em] text-[#E10600]">
+              Systems Telemetry
+            </h3>
+            <span className="font-mono-data text-[10px] uppercase tracking-widest text-zinc-500">
+              {selectedSkill ? `ECU // ${selectedSkill}` : 'Tap Gauge'}
+            </span>
+          </div>
+
+          <ul className="grid grid-cols-2 gap-3">
+            {skills.map((skill, i) => {
+              const isSelected = selectedSkill === skill.name
+              const radius = 20
+              const circumference = 2 * Math.PI * radius
+              const dashOffset = circumference * (1 - skill.level / 100)
+              const segments = 8
+              const filledSegments = Math.round((skill.level / 100) * segments)
+
+              return (
+                <motion.li
+                  key={skill.name}
+                  initial={{ opacity: 0, y: 12 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: true }}
+                  transition={{ delay: i * 0.06, duration: 0.35 }}
+                >
+                  <button
+                    type="button"
+                    onClick={() => setSelectedSkill(isSelected ? null : skill.name)}
+                    className={`glass-pit flex w-full cursor-pointer flex-col gap-2.5 rounded-sm border p-3 text-left transition-all duration-200 ${
+                      isSelected
+                        ? 'border-[#d4ff00]/60 bg-neutral-900/90 f1-tire-glow'
+                        : 'border-white/10 hover:border-white/25'
+                    }`}
+                  >
+                    <div className="flex items-center justify-between gap-2">
+                      <div className="relative flex h-12 w-12 shrink-0 items-center justify-center">
+                        <svg className="h-12 w-12 -rotate-90" viewBox="0 0 48 48">
+                          <circle
+                            cx="24"
+                            cy="24"
+                            r={radius}
+                            fill="none"
+                            stroke="rgba(255,255,255,0.08)"
+                            strokeWidth="3.5"
+                          />
+                          <motion.circle
+                            cx="24"
+                            cy="24"
+                            r={radius}
+                            fill="none"
+                            stroke={skill.level >= 90 ? '#d4ff00' : '#E10600'}
+                            strokeWidth="3.5"
+                            strokeLinecap="round"
+                            strokeDasharray={circumference}
+                            initial={{ strokeDashoffset: circumference }}
+                            whileInView={{ strokeDashoffset: dashOffset }}
+                            viewport={{ once: true }}
+                            transition={{ duration: 0.85, delay: i * 0.06, ease: 'easeOut' }}
+                          />
+                        </svg>
+                        <span className="absolute font-mono-data text-[10px] font-bold text-white">
+                          {skill.level}
+                        </span>
+                      </div>
+
+                      <div className="min-w-0 flex-1">
+                        <span className="block truncate font-display text-[11px] font-bold uppercase tracking-wider text-white sm:text-xs">
+                          {skill.name}
+                        </span>
+                        <span className="mt-0.5 block font-mono-data text-[9px] uppercase tracking-widest text-zinc-500">
+                          {skill.level >= 90 ? 'Peak Mode' : 'Race Pace'}
+                        </span>
+                      </div>
+                    </div>
+
+                    {/* Segmented LED rev bar */}
+                    <div className="grid grid-cols-8 gap-1">
+                      {Array.from({ length: segments }, (_, segIdx) => {
+                        const active = segIdx < filledSegments
+                        const segColor =
+                          segIdx >= 6
+                            ? 'bg-[#d4ff00]'
+                            : segIdx >= 4
+                              ? 'bg-amber-400'
+                              : 'bg-[#E10600]'
+                        return (
+                          <span
+                            key={segIdx}
+                            className={`h-1 rounded-full transition-opacity ${
+                              active ? segColor : 'bg-white/10'
+                            }`}
+                          />
+                        )
+                      })}
+                    </div>
+                  </button>
+                </motion.li>
+              )
+            })}
           </ul>
         </motion.div>
       </div>

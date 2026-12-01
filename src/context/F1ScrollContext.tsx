@@ -34,6 +34,7 @@ export function F1ScrollProvider({ children }: { children: ReactNode }) {
   )
 }
 
+// eslint-disable-next-line react-refresh/only-export-components
 export function useF1Scroll() {
   const ctx = useContext(F1ScrollContext)
   if (!ctx) throw new Error('useF1Scroll must be used within F1ScrollProvider')

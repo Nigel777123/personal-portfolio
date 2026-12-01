@@ -1,5 +1,5 @@
 import { AnimatePresence, motion } from 'framer-motion'
-import { CheckCircle2, Radio, Send } from 'lucide-react'
+import { Check, CheckCircle2, Copy, Radio, Send } from 'lucide-react'
 import {
   useState,
   type FormEvent,
@@ -95,44 +95,89 @@ function FloatingTextarea({
 
 export const TRANSMISSIONS_KEY = 'admin_transmissions'
 
+const QUICK_TOPICS = [
+  { label: 'Project', starter: 'Hey Nigel, I have a project idea I would love to build together: ' },
+  { label: 'Collab', starter: 'Hey Nigel, reaching out about a creative collaboration on ' },
+  { label: 'Freelance', starter: 'Hi Nigel, are you available for a freelance engagement around ' },
+  { label: 'Say Hello', starter: 'Hey Nigel, loved the portfolio — just wanted to connect!' },
+]
+
 export function Contact() {
   const [form, setForm] = useState<FormState>({ name: '', email: '', message: '' })
   const [errors, setErrors] = useState<FormErrors>({})
   const [sent, setSent] = useState(false)
   const [submitting, setSubmitting] = useState(false)
+  const [submitError, setSubmitError] = useState<string | null>(null)
+  const [copiedEmail, setCopiedEmail] = useState(false)
+
+  const isTyping = Boolean(form.name || form.email || form.message)
+
+  const handleCopyEmail = async () => {
+    try {
+      await navigator.clipboard.writeText('nigelfrcrce22@gmail.com')
+      setCopiedEmail(true)
+      window.setTimeout(() => setCopiedEmail(false), 2000)
+    } catch {
+      // ignore clipboard errors
+    }
+  }
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault()
+    setSubmitError(null)
     const nextErrors = validate(form)
     setErrors(nextErrors)
     if (Object.keys(nextErrors).length > 0) return
 
     setSubmitting(true)
-    await new Promise((r) => setTimeout(r, 900))
 
-    // Save transmission to localStorage for admin panel
     try {
-      const existing = JSON.parse(localStorage.getItem(TRANSMISSIONS_KEY) ?? '[]')
-      const newMsg = {
-        id: Date.now().toString(),
-        name: form.name,
-        email: form.email,
-        message: form.message,
-        timestamp: new Date().toISOString(),
-        read: false,
-      }
-      localStorage.setItem(TRANSMISSIONS_KEY, JSON.stringify([newMsg, ...existing]))
-    } catch {
-      // ignore storage errors
-    }
+      const response = await fetch('https://formsubmit.co/ajax/nigelfrcrce22@gmail.com', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Accept: 'application/json',
+        },
+        body: JSON.stringify({
+          name: form.name,
+          email: form.email,
+          message: form.message,
+          _subject: `Team Radio Transmission from ${form.name}`,
+          _replyto: form.email,
+        }),
+      })
 
-    setSubmitting(false)
-    setSent(true)
-    setForm({ name: '', email: '', message: '' })
+      if (!response.ok) {
+        throw new Error('Transmission failed')
+      }
+
+      // Also save transmission to localStorage for admin panel
+      try {
+        const existing = JSON.parse(localStorage.getItem(TRANSMISSIONS_KEY) ?? '[]')
+        const newMsg = {
+          id: Date.now().toString(),
+          name: form.name,
+          email: form.email,
+          message: form.message,
+          timestamp: new Date().toISOString(),
+          read: false,
+        }
+        localStorage.setItem(TRANSMISSIONS_KEY, JSON.stringify([newMsg, ...existing]))
+      } catch {
+        // ignore storage errors
+      }
+
+      setSent(true)
+      setForm({ name: '', email: '', message: '' })
+    } catch {
+      setSubmitError('Radio signal failed. Please try again or email nigelfrcrce22@gmail.com directly.')
+    } finally {
+      setSubmitting(false)
+    }
   }
 
   return (
-    <section id="contact" className="section-padding mx-auto max-w-6xl">
+    <section id="contact" className="section-padding mx-auto max-w-6xl pb-28 sm:pb-24">
       <SectionHeading
         eyebrow="Radio"
         title="Team Radio"
@@ -140,16 +185,44 @@ export function Contact() {
       />
 
       <motion.div
-        className="glass-hud relative mx-auto max-w-xl overflow-hidden rounded-sm border-2 border-white/10 p-6 sm:p-8"
+        className="glass-hud relative mx-auto max-w-xl overflow-hidden rounded-sm border-2 border-white/10 p-5 sm:p-8"
         initial={{ opacity: 0, y: 24 }}
         whileInView={{ opacity: 1, y: 0 }}
         viewport={{ once: true }}
         transition={{ duration: 0.5 }}
       >
         <div className="racing-stripe absolute inset-x-0 top-0" />
-        <div className="mb-6 flex items-center gap-2 pt-2 font-mono-data text-xs uppercase tracking-widest text-zinc-500">
-          <Radio className="h-4 w-4 text-[#E10600]" />
-          Channel 77 — Encrypted
+        <div className="mb-5 flex flex-wrap items-center justify-between gap-3 pt-2">
+          <div className="flex items-center gap-2.5 font-mono-data text-[11px] uppercase tracking-widest text-zinc-400 sm:text-xs">
+            <Radio className="h-4 w-4 text-[#E10600]" />
+            <span>Channel 77 — Encrypted</span>
+            <span className="flex h-3 items-end gap-[2px]" aria-hidden>
+              {[0.45, 0.9, 0.6, 1, 0.5].map((h, idx) => (
+                <motion.span
+                  key={idx}
+                  className="w-[2px] rounded-full bg-[#d4ff00]"
+                  animate={{
+                    height: isTyping ? ['25%', `${Math.round(h * 100)}%`, '30%'] : '30%',
+                    opacity: isTyping ? 1 : 0.4,
+                  }}
+                  transition={{
+                    duration: 0.55 + idx * 0.08,
+                    repeat: isTyping ? Infinity : 0,
+                    ease: 'easeInOut',
+                  }}
+                />
+              ))}
+            </span>
+          </div>
+
+          <button
+            type="button"
+            onClick={handleCopyEmail}
+            className="inline-flex cursor-pointer items-center gap-1.5 rounded-sm border border-white/10 bg-neutral-900/90 px-2.5 py-1 font-mono-data text-[10px] uppercase tracking-wider text-zinc-300 transition-colors hover:border-[#d4ff00]/50 hover:text-[#d4ff00]"
+          >
+            {copiedEmail ? <Check size={12} className="text-[#d4ff00]" /> : <Copy size={12} />}
+            {copiedEmail ? 'Copied Email' : 'Copy Email'}
+          </button>
         </div>
 
         <AnimatePresence mode="wait">
@@ -191,6 +264,23 @@ export function Contact() {
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
             >
+              <div className="flex flex-wrap gap-1.5">
+                {QUICK_TOPICS.map((topic) => (
+                  <button
+                    key={topic.label}
+                    type="button"
+                    onClick={() =>
+                      setForm((f) => ({
+                        ...f,
+                        message: topic.starter,
+                      }))
+                    }
+                    className="cursor-pointer rounded-sm border border-white/10 bg-neutral-900/80 px-2.5 py-1 font-mono-data text-[10px] uppercase tracking-wider text-zinc-400 transition-colors hover:border-[#d4ff00]/50 hover:text-[#d4ff00]"
+                  >
+                    + {topic.label}
+                  </button>
+                ))}
+              </div>
               <FloatingInput
                 id="name"
                 label="Call Sign"
@@ -215,6 +305,11 @@ export function Contact() {
                 onChange={(e) => setForm((f) => ({ ...f, message: e.target.value }))}
                 error={errors.message}
               />
+              {submitError && (
+                <p className="rounded-sm border border-[#E10600]/40 bg-[#E10600]/10 px-3 py-2 font-mono-data text-xs text-[#E10600]">
+                  {submitError}
+                </p>
+              )}
               <MagneticButton type="submit" variant="primary" className="w-full" disabled={submitting}>
                 {submitting ? 'Transmitting…' : (
                   <>

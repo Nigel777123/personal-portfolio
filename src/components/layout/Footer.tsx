@@ -37,14 +37,18 @@ export function Footer() {
   const year = new Date().getFullYear()
 
   return (
-    <footer className="border-t-2 border-[#E10600]/30 px-4 py-12 sm:px-6">
-      <div className="racing-stripe mb-10 max-w-6xl mx-auto" />
-      <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-8 sm:flex-row">
+    <footer className="relative z-10 border-t border-white/10 bg-neutral-950/90 px-4 pt-10 pb-28 backdrop-blur-md sm:px-6 sm:py-12">
+      <div className="racing-stripe mx-auto mb-8 max-w-6xl sm:mb-10" />
+      <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-6 sm:flex-row sm:gap-8">
         <div className="text-center sm:text-left">
+          <div className="mb-2 inline-flex items-center gap-2 rounded-full border border-lime-400/25 bg-lime-400/10 px-3 py-1 font-mono-data text-[10px] uppercase tracking-widest text-lime-400 sm:hidden">
+            <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-lime-400" />
+            Paddock Open // {year}
+          </div>
           <p className="font-display text-lg font-bold uppercase tracking-widest text-white">
             Nigel Fernandes
           </p>
-          <p className="mt-1 font-mono-data text-xs uppercase tracking-widest text-zinc-600">
+          <p className="mt-1 font-mono-data text-xs uppercase tracking-widest text-zinc-400">
             © {year} — Race Engineer Division
           </p>
         </div>
@@ -58,7 +62,7 @@ export function Footer() {
                   href={link.href}
                   target="_blank"
                   rel="noreferrer"
-                  className="flex h-11 w-11 items-center justify-center rounded-sm border border-white/15 bg-neutral-900 text-zinc-500 transition-colors hover:border-[#d4ff00]/50 hover:text-[#d4ff00]"
+                  className="flex h-11 w-11 items-center justify-center rounded-sm border border-white/15 bg-neutral-900 text-zinc-300 transition-colors hover:border-[#d4ff00]/50 hover:text-[#d4ff00]"
                   whileHover={{ y: -3, scale: 1.05 }}
                   whileTap={{ scale: 0.95 }}
                   aria-label={link.name}
@@ -72,7 +76,7 @@ export function Footer() {
 
         <motion.a
           href="#home"
-          className="inline-flex items-center gap-2 rounded-sm border-2 border-white/20 bg-neutral-900 px-4 py-2 font-display text-xs font-bold uppercase tracking-wider text-white hover:border-[#E10600] hover:text-[#E10600]"
+          className="inline-flex items-center gap-2 rounded-sm border-2 border-white/20 bg-neutral-900 px-5 py-2.5 font-display text-xs font-bold uppercase tracking-wider text-white transition-colors hover:border-[#E10600] hover:text-[#E10600]"
           whileHover={{ y: -2 }}
         >
           <ArrowUp size={16} />
