@@ -41,10 +41,6 @@ export function Footer() {
       <div className="racing-stripe mx-auto mb-8 max-w-6xl sm:mb-10" />
       <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-6 sm:flex-row sm:gap-8">
         <div className="text-center sm:text-left">
-          <div className="mb-2 inline-flex items-center gap-2 rounded-full border border-lime-400/25 bg-lime-400/10 px-3 py-1 font-mono-data text-[10px] uppercase tracking-widest text-lime-400 sm:hidden">
-            <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-lime-400" />
-            Paddock Open // {year}
-          </div>
           <p className="font-display text-lg font-bold uppercase tracking-widest text-white">
             Nigel Fernandes
           </p>

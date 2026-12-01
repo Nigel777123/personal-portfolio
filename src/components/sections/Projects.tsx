@@ -8,6 +8,8 @@ import { SectionHeading } from '../ui/SectionHeading'
 
 function PitLaneCard({ project }: { project: Project }) {
   const [tapped, setTapped] = useState(false)
+  const [imgFailed, setImgFailed] = useState(false)
+  const isImageUrl = /^(https?:\/\/|\/|data:image)/.test(project.image) && !imgFailed
 
   return (
     <article
@@ -28,8 +30,21 @@ function PitLaneCard({ project }: { project: Project }) {
 
       <div
         className="relative h-40 w-full overflow-hidden border-b border-white/10 sm:h-44"
-        style={{ background: project.image }}
+        style={
+          isImageUrl
+            ? undefined
+            : { background: imgFailed ? 'linear-gradient(135deg, #1a0000 0%, #E10600 40%, #0a0a0a 100%)' : project.image }
+        }
       >
+        {isImageUrl && (
+          <img
+            src={project.image}
+            alt={project.title}
+            loading="lazy"
+            onError={() => setImgFailed(true)}
+            className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+          />
+        )}
         <div className="absolute inset-0 bg-gradient-to-t from-neutral-950/90 via-neutral-950/20 to-transparent transition-colors duration-300 group-hover:bg-neutral-950/75" />
         <div className="absolute inset-0 hidden flex-col items-center justify-center gap-3 p-6 opacity-0 transition-opacity duration-300 group-hover:opacity-100 sm:flex">
           <p className="text-center text-sm leading-relaxed text-zinc-200">{project.description}</p>
