@@ -172,9 +172,13 @@ export function HeroVideoBackdrop({
     }
 
     const resize = () => {
-      const pixelRatio = Math.min(window.devicePixelRatio || 1, mobile ? 1.5 : 2)
-      width = Math.round(window.innerWidth * pixelRatio)
-      height = Math.round(window.innerHeight * pixelRatio)
+      const pixelRatio = Math.min(window.devicePixelRatio || 1, mobile ? 1.25 : 2)
+      const nextWidth = Math.round(window.innerWidth * pixelRatio)
+      const nextHeight = Math.round(window.innerHeight * pixelRatio)
+      // Ignore minor height-only resizes caused by mobile browser URL bars collapsing
+      if (nextWidth === width && Math.abs(nextHeight - height) < 140) return
+      width = nextWidth
+      height = nextHeight
       canvas.width = width
       canvas.height = height
       drawn = -1
@@ -223,18 +227,24 @@ export function HeroVideoBackdrop({
     )
   }
 
+  const isMobileViewport = typeof window !== 'undefined' && window.innerWidth < 768
+
   return (
     <motion.div
       aria-hidden="true"
-      className="pointer-events-none fixed inset-0 z-0 overflow-hidden"
-      style={{
-        perspective: 1200,
-        opacity,
-        scale,
-        rotateX,
-        rotateY: paused ? 0 : mouseRotateY,
-        filter,
-      }}
+      className="pointer-events-none fixed inset-0 z-0 overflow-hidden will-change-transform"
+      style={
+        isMobileViewport
+          ? { opacity }
+          : {
+              perspective: 1200,
+              opacity,
+              scale,
+              rotateX,
+              rotateY: paused ? 0 : mouseRotateY,
+              filter,
+            }
+      }
     >
       <motion.div
         className="absolute inset-0"
