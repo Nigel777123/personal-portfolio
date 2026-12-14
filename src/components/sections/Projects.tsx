@@ -1,15 +1,26 @@
 import { AnimatePresence, motion } from 'framer-motion'
 import { Code2, ExternalLink, Gauge } from 'lucide-react'
 import { useMemo, useState } from 'react'
-import { projectFilters, getProjects } from '../../data/projects'
+import { projectFilters, getProjects, getPrototypeCover } from '../../data/projects'
 import type { Project, ProjectCategory } from '../../types'
 import { cn } from '../../utils/cn'
 import { SectionHeading } from '../ui/SectionHeading'
 
 function PitLaneCard({ project }: { project: Project }) {
   const [tapped, setTapped] = useState(false)
+  const [useFallback, setUseFallback] = useState(false)
   const [imgFailed, setImgFailed] = useState(false)
-  const isImageUrl = /^(https?:\/\/|\/|data:image)/.test(project.image) && !imgFailed
+  const fallbackCover = getPrototypeCover(project)
+  const imgSrc = useFallback ? fallbackCover : project.image
+  const isImageUrl = /^(https?:\/\/|\/|data:image)/.test(imgSrc) && !imgFailed
+
+  const handleImageError = () => {
+    if (!useFallback && project.image !== fallbackCover) {
+      setUseFallback(true)
+    } else {
+      setImgFailed(true)
+    }
+  }
 
   return (
     <article
@@ -38,11 +49,11 @@ function PitLaneCard({ project }: { project: Project }) {
       >
         {isImageUrl && (
           <img
-            src={project.image}
+            src={imgSrc}
             alt={project.title}
             loading="lazy"
-            onError={() => setImgFailed(true)}
-            className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+            onError={handleImageError}
+            className="h-full w-full object-cover object-top transition-transform duration-500 group-hover:scale-105"
           />
         )}
         <div className="absolute inset-0 bg-gradient-to-t from-neutral-950/90 via-neutral-950/20 to-transparent transition-colors duration-300 group-hover:bg-neutral-950/75" />

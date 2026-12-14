@@ -1,7 +1,13 @@
 import { useState } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { Plus, Pencil, Trash2, X, Check, FolderGit2, Loader2 } from 'lucide-react'
-import { getProjects, projects as seedProjects, PROJECTS_KEY } from '../../data/projects'
+import {
+  getProjects,
+  getPrototypeCover,
+  projects as seedProjects,
+  PROJECTS_KEY,
+  resolveProjectImage,
+} from '../../data/projects'
 import type { Project, ProjectCategory } from '../../types'
 
 interface GitHubRepo {
@@ -31,14 +37,24 @@ function mapRepoToProject(repo: GitHubRepo): Project {
       ? [repo.language]
       : ['Web']
 
+  const category = inferCategory(repo)
+  const title = repo.name.replace(/[-_]+/g, ' ')
+  const liveUrl = repo.homepage?.trim() || repo.html_url
+
   return {
     id: `gh-${repo.id}`,
-    title: repo.name.replace(/[-_]+/g, ' '),
+    title,
     description: repo.description?.trim() || 'Engineered and published on GitHub.',
-    category: inferCategory(repo),
-    image: `https://opengraph.githubassets.com/1/${repo.full_name}`,
+    category,
+    image: resolveProjectImage({
+      title,
+      githubUrl: repo.html_url,
+      liveUrl,
+      image: '',
+      category,
+    }),
     tech,
-    liveUrl: repo.homepage?.trim() || repo.html_url,
+    liveUrl,
     githubUrl: repo.html_url,
     performance: Math.min(99, 85 + Math.min(14, (repo.stargazers_count || 0) * 2)),
   }
@@ -179,7 +195,7 @@ function ProjectModal({ project, onSave, onClose }: ModalProps) {
 
           <div>
             <label className="mb-1 block font-mono text-[10px] uppercase tracking-widest text-zinc-500">
-              Image Gradient (CSS)
+              Cover Image URL or CSS Gradient
             </label>
             <div className="flex gap-2">
               <input
@@ -188,10 +204,18 @@ function ProjectModal({ project, onSave, onClose }: ModalProps) {
                 onChange={(e) => handle('image', e.target.value)}
                 className="flex-1 rounded border border-white/10 bg-zinc-950 px-3 py-2 font-mono text-xs text-white outline-none focus:border-[#d4ff00]/50 transition-colors"
               />
-              <div
-                className="h-10 w-14 shrink-0 rounded border border-white/10"
-                style={{ background: form.image }}
-              />
+              {/^(https?:\/\/|\/|data:image)/.test(form.image) ? (
+                <img
+                  src={form.image}
+                  alt={form.title || 'Project cover preview'}
+                  className="h-10 w-14 shrink-0 rounded border border-white/10 object-cover"
+                />
+              ) : (
+                <div
+                  className="h-10 w-14 shrink-0 rounded border border-white/10"
+                  style={{ background: form.image }}
+                />
+              )}
             </div>
           </div>
         </div>
@@ -239,12 +263,90 @@ export function ProjectsTab() {
     setGhLoading(true)
     setGhError(null)
     try {
-      const res = await fetch(
-        `https://api.github.com/users/${encodeURIComponent(cleanUser)}/repos?sort=updated&per_page=100&type=all`,
-        { headers: { Accept: 'application/vnd.github+json' } },
+      const headers = { Accept: 'application/vnd.github+json' }
+      const encodedUser = encodeURIComponent(cleanUser)
+      const [reposRes, eventsRes, prsRes, commitsRes] = await Promise.all([
+        fetch(
+          `https://api.github.com/users/${encodedUser}/repos?sort=updated&per_page=100&type=all`,
+          { headers },
+        ),
+        fetch(`https://api.github.com/users/${encodedUser}/events/public?per_page=100`, {
+          headers,
+        }),
+        fetch(
+          `https://api.github.com/search/issues?q=author:${encodedUser}+type:pr&per_page=100`,
+          { headers },
+        ),
+        fetch(
+          `https://api.github.com/search/commits?q=author:${encodedUser}&per_page=100`,
+          { headers },
+        ),
+      ])
+
+      if (!reposRes.ok) throw new Error(`GitHub returned ${reposRes.status}`)
+
+      const ownedRepos = (await reposRes.json()) as GitHubRepo[]
+      const repoMap = new Map<string, GitHubRepo>()
+      for (const repo of ownedRepos) {
+        repoMap.set(repo.full_name.toLowerCase(), repo)
+      }
+
+      const collabNames = new Set<string>()
+      if (eventsRes.ok) {
+        const events = (await eventsRes.json()) as { type: string; repo?: { name?: string } }[]
+        const collabEventTypes = new Set([
+          'PushEvent',
+          'PullRequestEvent',
+          'CreateEvent',
+          'IssuesEvent',
+          'PullRequestReviewEvent',
+        ])
+        for (const ev of events) {
+          if (collabEventTypes.has(ev.type) && ev.repo?.name) {
+            collabNames.add(ev.repo.name)
+          }
+        }
+      }
+      if (prsRes.ok) {
+        const prs = (await prsRes.json()) as { items?: { repository_url?: string }[] }
+        for (const pr of prs.items ?? []) {
+          if (pr.repository_url) {
+            collabNames.add(pr.repository_url.replace('https://api.github.com/repos/', ''))
+          }
+        }
+      }
+      if (commitsRes.ok) {
+        const commits = (await commitsRes.json()) as {
+          items?: { repository?: { full_name?: string } }[]
+        }
+        for (const c of commits.items ?? []) {
+          if (c.repository?.full_name) {
+            collabNames.add(c.repository.full_name)
+          }
+        }
+      }
+
+      const missingCollabNames = [...collabNames].filter(
+        (name) => !repoMap.has(name.toLowerCase()),
       )
-      if (!res.ok) throw new Error(`GitHub returned ${res.status}`)
-      const data = (await res.json()) as GitHubRepo[]
+      await Promise.all(
+        missingCollabNames.map(async (fullName) => {
+          try {
+            const r = await fetch(`https://api.github.com/repos/${fullName}`, { headers })
+            if (r.ok) {
+              const repo = (await r.json()) as GitHubRepo
+              repoMap.set(repo.full_name.toLowerCase(), repo)
+            }
+          } catch {
+            // ignore individual repo errors
+          }
+        }),
+      )
+
+      const profileRepoKey = `${cleanUser.toLowerCase()}/${cleanUser.toLowerCase()}`
+      const data = [...repoMap.values()].filter(
+        (r) => r.full_name.toLowerCase() !== profileRepoKey,
+      )
       setGhRepos(data)
       const existingUrls = new Set(projects.map((p) => p.githubUrl.toLowerCase()))
       setSelectedRepoIds(
@@ -340,7 +442,13 @@ export function ProjectsTab() {
               <img
                 src={p.image}
                 alt={p.title}
-                className="h-10 w-16 shrink-0 rounded object-cover border border-white/10"
+                onError={(e) => {
+                  const fallback = getPrototypeCover(p)
+                  if (!e.currentTarget.src.endsWith(fallback)) {
+                    e.currentTarget.src = fallback
+                  }
+                }}
+                className="h-10 w-16 shrink-0 rounded object-cover object-top border border-white/10"
               />
             ) : (
               <div
@@ -445,7 +553,16 @@ export function ProjectsTab() {
                 )}
                 {ghRepos.map((repo) => {
                   const checked = selectedRepoIds.has(repo.id)
-                  const previewUrl = `https://opengraph.githubassets.com/1/${repo.full_name}`
+                  const repoCategory = inferCategory(repo)
+                  const repoTitle = repo.name.replace(/[-_]+/g, ' ')
+                  const repoLiveUrl = repo.homepage?.trim() || repo.html_url
+                  const previewUrl = resolveProjectImage({
+                    title: repoTitle,
+                    githubUrl: repo.html_url,
+                    liveUrl: repoLiveUrl,
+                    image: '',
+                    category: repoCategory,
+                  })
                   return (
                     <label
                       key={repo.id}

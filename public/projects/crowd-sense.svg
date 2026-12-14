@@ -1,0 +1,102 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" width="1280" height="720">
+  <defs>
+    <radialGradient id="heatHigh" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#E10600" stop-opacity="0.85"/>
+      <stop offset="55%" stop-color="#f97316" stop-opacity="0.35"/>
+      <stop offset="100%" stop-color="#E10600" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="heatMed" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#facc15" stop-opacity="0.55"/>
+      <stop offset="100%" stop-color="#facc15" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="heatSafe" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#d4ff00" stop-opacity="0.45"/>
+      <stop offset="100%" stop-color="#d4ff00" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="1280" height="720" fill="#0b0d11"/>
+  <!-- Top App Bar -->
+  <rect width="1280" height="60" fill="#12161f"/>
+  <line x1="0" y1="60" x2="1280" y2="60" stroke="#222938"/>
+  <circle cx="44" cy="30" r="10" fill="#d4ff00"/>
+  <text x="66" y="36" fill="#ffffff" font-family="ui-sans-serif, system-ui, sans-serif" font-size="18" font-weight="700">Crowd Sense</text>
+  <rect x="206" y="18" width="96" height="24" rx="12" fill="#18301c" stroke="#22c55e" stroke-opacity="0.5"/>
+  <text x="254" y="34" fill="#86efac" font-family="ui-monospace, monospace" font-size="11" font-weight="600" text-anchor="middle">● LIVE TELEMETRY</text>
+  <text x="1240" y="35" fill="#94a3b8" font-family="ui-monospace, monospace" font-size="12" text-anchor="end">ARENA SECTOR A · 14,820 ATTENDEES</text>
+
+  <!-- Main Venue Floorplan Heatmap -->
+  <rect x="32" y="84" width="820" height="604" rx="14" fill="#10141c" stroke="#232b3a"/>
+  <text x="56" y="118" fill="#ffffff" font-family="ui-sans-serif, system-ui, sans-serif" font-size="15" font-weight="700">Live Venue Density Heatmap &amp; Safe Routing</text>
+  <rect x="692" y="98" width="136" height="28" rx="6" fill="#1a212e" stroke="#2e394d"/>
+  <text x="760" y="116" fill="#cbd5e1" font-family="ui-monospace, monospace" font-size="11" text-anchor="middle">Refresh: 2s</text>
+
+  <!-- Floorplan Container -->
+  <rect x="56" y="138" width="772" height="524" rx="10" fill="#090c11" stroke="#1e2636"/>
+  <!-- Architectural Grid -->
+  <g stroke="#151d2b" stroke-width="1">
+    <line x1="56" y1="225" x2="828" y2="225"/>
+    <line x1="56" y1="312" x2="828" y2="312"/>
+    <line x1="56" y1="399" x2="828" y2="399"/>
+    <line x1="56" y1="486" x2="828" y2="486"/>
+    <line x1="56" y1="573" x2="828" y2="573"/>
+    <line x1="184" y1="138" x2="184" y2="662"/>
+    <line x1="312" y1="138" x2="312" y2="662"/>
+    <line x1="440" y1="138" x2="440" y2="662"/>
+    <line x1="568" y1="138" x2="568" y2="662"/>
+    <line x1="696" y1="138" x2="696" y2="662"/>
+  </g>
+  <!-- Stadium Outline -->
+  <rect x="118" y="182" width="648" height="430" rx="64" fill="none" stroke="#2c374c" stroke-width="2.5"/>
+  <rect x="260" y="255" width="364" height="284" rx="28" fill="#0e131c" stroke="#263145" stroke-width="2"/>
+  <text x="442" y="218" fill="#64748b" font-family="ui-monospace, monospace" font-size="12" text-anchor="middle">MAIN STAGE</text>
+  <text x="442" y="592" fill="#64748b" font-family="ui-monospace, monospace" font-size="12" text-anchor="middle">SOUTH CONCOURSE</text>
+
+  <!-- Heatmap Blobs -->
+  <circle cx="442" cy="300" r="145" fill="url(#heatHigh)"/>
+  <circle cx="590" cy="435" r="110" fill="url(#heatMed)"/>
+  <circle cx="235" cy="465" r="105" fill="url(#heatSafe)"/>
+
+  <!-- Safe Route Path -->
+  <path d="M 190 545 Q 195 450 245 415 T 310 340 L 185 260" fill="none" stroke="#d4ff00" stroke-width="4" stroke-dasharray="10 6" stroke-linecap="round"/>
+  <circle cx="190" cy="545" r="8" fill="#d4ff00"/>
+  <circle cx="185" cy="260" r="9" fill="#d4ff00" stroke="#090c11" stroke-width="2"/>
+  <rect x="115" y="220" width="136" height="26" rx="6" fill="#18240a" stroke="#d4ff00"/>
+  <text x="183" y="237" fill="#d4ff00" font-family="ui-monospace, monospace" font-size="11" font-weight="700" text-anchor="middle">NORTH EXIT (CLEAR)</text>
+
+  <!-- Right Telemetry Sidebar -->
+  <rect x="876" y="84" width="372" height="604" rx="14" fill="#10141c" stroke="#232b3a"/>
+  <text x="900" y="120" fill="#ffffff" font-family="ui-sans-serif, system-ui, sans-serif" font-size="16" font-weight="700">Zone Density Telemetry</text>
+
+  <!-- Zone 1 -->
+  <rect x="900" y="142" width="324" height="92" rx="10" fill="#161b26" stroke="#E10600" stroke-opacity="0.5"/>
+  <text x="918" y="168" fill="#ffffff" font-family="ui-sans-serif, system-ui, sans-serif" font-size="14" font-weight="700">Main Stage Pit</text>
+  <text x="1206" y="168" fill="#ff4d4d" font-family="ui-monospace, monospace" font-size="14" font-weight="700" text-anchor="end">89% HIGH</text>
+  <rect x="918" y="186" width="288" height="10" rx="5" fill="#0b0e14"/>
+  <rect x="918" y="186" width="256" height="10" rx="5" fill="#E10600"/>
+  <text x="918" y="218" fill="#94a3b8" font-family="ui-monospace, monospace" font-size="11">Rerouting foot traffic to West Corridor</text>
+
+  <!-- Zone 2 -->
+  <rect x="900" y="250" width="324" height="92" rx="10" fill="#161b26" stroke="#262f40"/>
+  <text x="918" y="276" fill="#ffffff" font-family="ui-sans-serif, system-ui, sans-serif" font-size="14" font-weight="700">Food Court Plaza</text>
+  <text x="1206" y="276" fill="#facc15" font-family="ui-monospace, monospace" font-size="14" font-weight="700" text-anchor="end">54% MOD</text>
+  <rect x="918" y="294" width="288" height="10" rx="5" fill="#0b0e14"/>
+  <rect x="918" y="294" width="155" height="10" rx="5" fill="#facc15"/>
+  <text x="918" y="326" fill="#94a3b8" font-family="ui-monospace, monospace" font-size="11">Average wait time: 4 mins</text>
+
+  <!-- Zone 3 -->
+  <rect x="900" y="358" width="324" height="92" rx="10" fill="#161b26" stroke="#262f40"/>
+  <text x="918" y="384" fill="#ffffff" font-family="ui-sans-serif, system-ui, sans-serif" font-size="14" font-weight="700">North Gate &amp; West Walk</text>
+  <text x="1206" y="384" fill="#d4ff00" font-family="ui-monospace, monospace" font-size="14" font-weight="700" text-anchor="end">26% SAFE</text>
+  <rect x="918" y="402" width="288" height="10" rx="5" fill="#0b0e14"/>
+  <rect x="918" y="402" width="76" height="10" rx="5" fill="#d4ff00"/>
+  <text x="918" y="434" fill="#94a3b8" font-family="ui-monospace, monospace" font-size="11">Optimal exit flow · Clear path</text>
+
+  <!-- Safe Route Card -->
+  <rect x="900" y="476" width="324" height="186" rx="12" fill="#141e0e" stroke="#d4ff00" stroke-opacity="0.5"/>
+  <text x="920" y="508" fill="#d4ff00" font-family="ui-monospace, monospace" font-size="11" font-weight="700">RECOMMENDED SAFE ROUTE</text>
+  <text x="920" y="538" fill="#ffffff" font-family="ui-sans-serif, system-ui, sans-serif" font-size="18" font-weight="700">West Corridor → North Exit</text>
+  <text x="920" y="566" fill="#cbd5e1" font-family="ui-sans-serif, system-ui, sans-serif" font-size="13">Estimated walk: 2 min 15 sec</text>
+  <text x="920" y="590" fill="#94a3b8" font-family="ui-sans-serif, system-ui, sans-serif" font-size="12">Avoids 89% congestion near Main Stage</text>
+  <rect x="920" y="610" width="284" height="36" rx="8" fill="#d4ff00"/>
+  <text x="1062" y="633" fill="#0b0d11" font-family="ui-sans-serif, system-ui, sans-serif" font-size="13" font-weight="700" text-anchor="middle">Start Safe Navigation</text>
+</svg>

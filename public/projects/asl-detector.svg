@@ -1,0 +1,105 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" width="1280" height="720">
+  <rect width="1280" height="720" fill="#0b0d11"/>
+  <!-- Browser Chrome -->
+  <rect width="1280" height="44" fill="#141820"/>
+  <line x1="0" y1="44" x2="1280" y2="44" stroke="#242a35"/>
+  <circle cx="24" cy="22" r="6" fill="#ff5f56"/>
+  <circle cx="44" cy="22" r="6" fill="#ffbd2e"/>
+  <circle cx="64" cy="22" r="6" fill="#27c93f"/>
+  <rect x="390" y="10" width="500" height="24" rx="6" fill="#0d1016" stroke="#262c38"/>
+  <text x="640" y="26" fill="#7a8599" font-family="ui-sans-serif, system-ui, sans-serif" font-size="12" text-anchor="middle">asl-detector.ai/live-studio</text>
+
+  <!-- App Header -->
+  <rect y="44" width="1280" height="60" fill="#0f1218"/>
+  <line x1="0" y1="104" x2="1280" y2="104" stroke="#1f2530"/>
+  <text x="36" y="81" fill="#ffffff" font-family="ui-sans-serif, system-ui, sans-serif" font-size="18" font-weight="700">ASL Detector</text>
+  <rect x="172" y="62" width="122" height="24" rx="12" fill="#18301c" stroke="#22c55e" stroke-opacity="0.5"/>
+  <text x="233" y="78" fill="#86efac" font-family="ui-monospace, monospace" font-size="11" font-weight="600" text-anchor="middle">● CAMERA ACTIVE</text>
+  <text x="1244" y="79" fill="#94a3b8" font-family="ui-monospace, monospace" font-size="12" text-anchor="end">MEDIAPIPE HANDS · 60 FPS · LATENCY 12ms</text>
+
+  <!-- Left: Webcam Detection Viewport -->
+  <rect x="36" y="128" width="760" height="556" rx="14" fill="#11161f" stroke="#242d3d"/>
+  <rect x="54" y="146" width="724" height="462" rx="10" fill="#080b10" stroke="#1d2534"/>
+  <!-- Subtle camera grid -->
+  <g stroke="#141b28" stroke-width="1">
+    <line x1="54" y1="260" x2="778" y2="260"/>
+    <line x1="54" y1="377" x2="778" y2="377"/>
+    <line x1="54" y1="494" x2="778" y2="494"/>
+    <line x1="295" y1="146" x2="295" y2="608"/>
+    <line x1="536" y1="146" x2="536" y2="608"/>
+  </g>
+  <!-- Bounding Box -->
+  <rect x="278" y="210" width="276" height="318" rx="10" fill="#d4ff00" fill-opacity="0.04" stroke="#d4ff00" stroke-width="2" stroke-dasharray="8 6"/>
+  <rect x="278" y="182" width="164" height="24" rx="4" fill="#d4ff00"/>
+  <text x="360" y="198" fill="#0b0d11" font-family="ui-monospace, monospace" font-size="11" font-weight="700" text-anchor="middle">SIGN: "HELLO" · 98.4%</text>
+
+  <!-- Hand Landmark Skeleton -->
+  <g stroke="#d4ff00" stroke-width="3" stroke-linecap="round">
+    <!-- Wrist to palm -->
+    <line x1="416" y1="492" x2="365" y2="418"/>
+    <line x1="416" y1="492" x2="395" y2="396"/>
+    <line x1="416" y1="492" x2="430" y2="396"/>
+    <line x1="416" y1="492" x2="462" y2="412"/>
+    <line x1="416" y1="492" x2="486" y2="438"/>
+    <!-- Fingers -->
+    <line x1="365" y1="418" x2="326" y2="376"/>
+    <line x1="326" y1="376" x2="306" y2="342"/>
+    <line x1="395" y1="396" x2="386" y2="322"/>
+    <line x1="386" y1="322" x2="380" y2="262"/>
+    <line x1="430" y1="396" x2="432" y2="314"/>
+    <line x1="432" y1="314" x2="434" y2="246"/>
+    <line x1="462" y1="412" x2="474" y2="334"/>
+    <line x1="474" y1="334" x2="484" y2="274"/>
+    <line x1="486" y1="438" x2="508" y2="374"/>
+    <line x1="508" y1="374" x2="522" y2="326"/>
+  </g>
+  <!-- Landmark Nodes -->
+  <g fill="#E10600" stroke="#ffffff" stroke-width="1.5">
+    <circle cx="416" cy="492" r="6"/>
+    <circle cx="365" cy="418" r="5"/><circle cx="326" cy="376" r="5"/><circle cx="306" cy="342" r="5"/>
+    <circle cx="395" cy="396" r="5"/><circle cx="386" cy="322" r="5"/><circle cx="380" cy="262" r="5"/>
+    <circle cx="430" cy="396" r="5"/><circle cx="432" cy="314" r="5"/><circle cx="434" cy="246" r="5"/>
+    <circle cx="462" cy="412" r="5"/><circle cx="474" cy="334" r="5"/><circle cx="484" cy="274" r="5"/>
+    <circle cx="486" cy="438" r="5"/><circle cx="508" cy="374" r="5"/><circle cx="522" cy="326" r="5"/>
+  </g>
+  <!-- Bottom Camera Controls -->
+  <rect x="54" y="624" width="128" height="40" rx="8" fill="#1b2230" stroke="#2d384c"/>
+  <text x="118" y="649" fill="#e2e8f0" font-family="ui-sans-serif, system-ui, sans-serif" font-size="13" font-weight="600" text-anchor="middle">Pause Feed</text>
+  <rect x="196" y="624" width="142" height="40" rx="8" fill="#1b2230" stroke="#2d384c"/>
+  <text x="267" y="649" fill="#e2e8f0" font-family="ui-sans-serif, system-ui, sans-serif" font-size="13" font-weight="600" text-anchor="middle">Toggle Skeleton</text>
+  <text x="774" y="649" fill="#64748b" font-family="ui-monospace, monospace" font-size="12" text-anchor="end">21 Hand Landmarks Tracked</text>
+
+  <!-- Right Panel: Live Translation Output -->
+  <rect x="820" y="128" width="424" height="556" rx="14" fill="#11161f" stroke="#242d3d"/>
+  <text x="844" y="164" fill="#ffffff" font-family="ui-sans-serif, system-ui, sans-serif" font-size="16" font-weight="700">Live Translation</text>
+  <!-- Detected Letter / Word Card -->
+  <rect x="844" y="184" width="376" height="126" rx="12" fill="#0c1017" stroke="#d4ff00" stroke-opacity="0.5"/>
+  <text x="866" y="212" fill="#94a3b8" font-family="ui-monospace, monospace" font-size="11">CURRENT PREDICTION</text>
+  <text x="866" y="268" fill="#d4ff00" font-family="ui-sans-serif, system-ui, sans-serif" font-size="44" font-weight="800">HELLO</text>
+  <text x="1198" y="264" fill="#86efac" font-family="ui-monospace, monospace" font-size="22" font-weight="700" text-anchor="end">98.4%</text>
+  <text x="866" y="294" fill="#64748b" font-family="ui-monospace, monospace" font-size="11">Confidence threshold: 85% · ASL-CNN v2</text>
+
+  <!-- Sentence Transcript -->
+  <text x="844" y="346" fill="#94a3b8" font-family="ui-monospace, monospace" font-size="11">TRANSLATED TRANSCRIPT</text>
+  <rect x="844" y="360" width="376" height="114" rx="10" fill="#0c1017" stroke="#232c3d"/>
+  <text x="864" y="394" fill="#ffffff" font-family="ui-sans-serif, system-ui, sans-serif" font-size="17">Hello, nice to meet you.</text>
+  <text x="864" y="424" fill="#cbd5e1" font-family="ui-sans-serif, system-ui, sans-serif" font-size="17">How can I help today?</text>
+  <rect x="1044" y="408" width="2" height="20" fill="#d4ff00"/>
+
+  <!-- Top-3 Class Probabilities -->
+  <text x="844" y="510" fill="#94a3b8" font-family="ui-monospace, monospace" font-size="11">CLASS PROBABILITIES</text>
+  <text x="844" y="540" fill="#ffffff" font-family="ui-monospace, monospace" font-size="12">HELLO</text>
+  <text x="1220" y="540" fill="#d4ff00" font-family="ui-monospace, monospace" font-size="12" text-anchor="end">98.4%</text>
+  <rect x="844" y="548" width="376" height="8" rx="4" fill="#1a2230"/>
+  <rect x="844" y="548" width="368" height="8" rx="4" fill="#d4ff00"/>
+
+  <text x="844" y="584" fill="#cbd5e1" font-family="ui-monospace, monospace" font-size="12">FIVE / STOP</text>
+  <text x="1220" y="584" fill="#94a3b8" font-family="ui-monospace, monospace" font-size="12" text-anchor="end">1.1%</text>
+  <rect x="844" y="592" width="376" height="8" rx="4" fill="#1a2230"/>
+  <rect x="844" y="592" width="18" height="8" rx="4" fill="#64748b"/>
+
+  <text x="844" y="628" fill="#cbd5e1" font-family="ui-monospace, monospace" font-size="12">THANK YOU</text>
+  <text x="1220" y="628" fill="#94a3b8" font-family="ui-monospace, monospace" font-size="12" text-anchor="end">0.5%</text>
+  <rect x="844" y="636" width="376" height="8" rx="4" fill="#1a2230"/>
+  <rect x="844" y="636" width="10" height="8" rx="4" fill="#475569"/>
+</svg>

@@ -1,0 +1,143 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" width="1280" height="720">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0b0d11"/>
+      <stop offset="100%" stop-color="#11151c"/>
+    </linearGradient>
+    <radialGradient id="pinGlow1" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#d4ff00" stop-opacity="0.35"/>
+      <stop offset="100%" stop-color="#d4ff00" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="pinGlow2" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#E10600" stop-opacity="0.4"/>
+      <stop offset="100%" stop-color="#E10600" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="1280" height="720" fill="url(#bg)"/>
+  <!-- Browser Chrome -->
+  <rect width="1280" height="44" fill="#141820"/>
+  <line x1="0" y1="44" x2="1280" y2="44" stroke="#242a35" stroke-width="1"/>
+  <circle cx="24" cy="22" r="6" fill="#ff5f56"/>
+  <circle cx="44" cy="22" r="6" fill="#ffbd2e"/>
+  <circle cx="64" cy="22" r="6" fill="#27c93f"/>
+  <rect x="380" y="10" width="520" height="24" rx="6" fill="#0d1016" stroke="#262c38"/>
+  <text x="640" y="26" fill="#7a8599" font-family="ui-sans-serif, system-ui, sans-serif" font-size="12" text-anchor="middle">campus-reconnect.app/feed</text>
+
+  <!-- App Navbar -->
+  <rect y="44" width="1280" height="64" fill="#0f1218"/>
+  <line x1="0" y1="108" x2="1280" y2="108" stroke="#1f2530" stroke-width="1"/>
+  <rect x="36" y="62" width="28" height="28" rx="6" fill="#d4ff00"/>
+  <circle cx="50" cy="76" r="6" fill="#0d0f12"/>
+  <text x="76" y="82" fill="#ffffff" font-family="ui-sans-serif, system-ui, sans-serif" font-size="17" font-weight="700">Campus Reconnect</text>
+  <!-- Search -->
+  <rect x="320" y="59" width="440" height="34" rx="8" fill="#171c24" stroke="#262e3d"/>
+  <text x="342" y="81" fill="#6b768a" font-family="ui-sans-serif, system-ui, sans-serif" font-size="13">Search lost items, buildings, or IDs...</text>
+  <!-- Report CTA -->
+  <rect x="1104" y="59" width="140" height="34" rx="8" fill="#d4ff00"/>
+  <text x="1174" y="81" fill="#0b0d11" font-family="ui-sans-serif, system-ui, sans-serif" font-size="13" font-weight="700" text-anchor="middle">+ Report Item</text>
+
+  <!-- Filter Pills -->
+  <rect x="36" y="128" width="64" height="30" rx="15" fill="#d4ff00"/>
+  <text x="68" y="148" fill="#0b0d11" font-family="ui-sans-serif, system-ui, sans-serif" font-size="12" font-weight="700" text-anchor="middle">All (24)</text>
+  <rect x="112" y="128" width="76" height="30" rx="15" fill="#171c24" stroke="#2a3140"/>
+  <text x="150" y="148" fill="#cbd5e1" font-family="ui-sans-serif, system-ui, sans-serif" font-size="12" text-anchor="middle">Lost (11)</text>
+  <rect x="200" y="128" width="88" height="30" rx="15" fill="#171c24" stroke="#2a3140"/>
+  <text x="244" y="148" fill="#cbd5e1" font-family="ui-sans-serif, system-ui, sans-serif" font-size="12" text-anchor="middle">Found (13)</text>
+  <rect x="300" y="128" width="96" height="30" rx="15" fill="#171c24" stroke="#2a3140"/>
+  <text x="348" y="148" fill="#94a3b8" font-family="ui-sans-serif, system-ui, sans-serif" font-size="12" text-anchor="middle">Electronics</text>
+  <rect x="408" y="128" width="82" height="30" rx="15" fill="#171c24" stroke="#2a3140"/>
+  <text x="449" y="148" fill="#94a3b8" font-family="ui-sans-serif, system-ui, sans-serif" font-size="12" text-anchor="middle">ID Cards</text>
+
+  <!-- Left Feed Grid (2x2 Item Cards) -->
+  <!-- Card 1 -->
+  <rect x="36" y="178" width="350" height="240" rx="12" fill="#141820" stroke="#222938"/>
+  <rect x="52" y="194" width="318" height="114" rx="8" fill="#1b212c"/>
+  <rect x="176" y="220" width="70" height="58" rx="10" fill="#293242" stroke="#3c485e"/>
+  <circle cx="211" cy="249" r="14" fill="none" stroke="#d4ff00" stroke-width="2.5"/>
+  <rect x="64" y="206" width="60" height="22" rx="11" fill="#18301c" stroke="#22c55e" stroke-opacity="0.5"/>
+  <text x="94" y="221" fill="#86efac" font-family="ui-sans-serif, system-ui, sans-serif" font-size="11" font-weight="600" text-anchor="middle">FOUND</text>
+  <text x="52" y="334" fill="#ffffff" font-family="ui-sans-serif, system-ui, sans-serif" font-size="16" font-weight="700">AirPods Pro (2nd Gen)</text>
+  <text x="52" y="358" fill="#8a96ab" font-family="ui-sans-serif, system-ui, sans-serif" font-size="12">Central Library · 2nd Floor Study Zone</text>
+  <text x="52" y="396" fill="#64748b" font-family="ui-monospace, monospace" font-size="11">14 mins ago</text>
+  <rect x="278" y="378" width="92" height="28" rx="6" fill="#1f2735" stroke="#334155"/>
+  <text x="324" y="396" fill="#d4ff00" font-family="ui-sans-serif, system-ui, sans-serif" font-size="11" font-weight="600" text-anchor="middle">Claim Item</text>
+
+  <!-- Card 2 -->
+  <rect x="404" y="178" width="350" height="240" rx="12" fill="#141820" stroke="#222938"/>
+  <rect x="420" y="194" width="318" height="114" rx="8" fill="#1b212c"/>
+  <rect x="530" y="218" width="98" height="62" rx="6" fill="#293242" stroke="#E10600" stroke-opacity="0.7"/>
+  <circle cx="556" cy="249" r="12" fill="#3c485e"/>
+  <rect x="576" y="238" width="38" height="6" rx="3" fill="#64748b"/>
+  <rect x="576" y="252" width="26" height="6" rx="3" fill="#475569"/>
+  <rect x="432" y="206" width="52" height="22" rx="11" fill="#3a1214" stroke="#E10600" stroke-opacity="0.7"/>
+  <text x="458" y="221" fill="#fca5a5" font-family="ui-sans-serif, system-ui, sans-serif" font-size="11" font-weight="600" text-anchor="middle">LOST</text>
+  <text x="420" y="334" fill="#ffffff" font-family="ui-sans-serif, system-ui, sans-serif" font-size="16" font-weight="700">Student ID Card — CS Dept</text>
+  <text x="420" y="358" fill="#8a96ab" font-family="ui-sans-serif, system-ui, sans-serif" font-size="12">Engineering Block B · Cafeteria Patio</text>
+  <text x="420" y="396" fill="#64748b" font-family="ui-monospace, monospace" font-size="11">42 mins ago</text>
+  <rect x="646" y="378" width="92" height="28" rx="6" fill="#1f2735" stroke="#334155"/>
+  <text x="692" y="396" fill="#e2e8f0" font-family="ui-sans-serif, system-ui, sans-serif" font-size="11" font-weight="600" text-anchor="middle">Message</text>
+
+  <!-- Card 3 -->
+  <rect x="36" y="436" width="350" height="248" rx="12" fill="#141820" stroke="#222938"/>
+  <rect x="52" y="452" width="318" height="114" rx="8" fill="#1b212c"/>
+  <rect x="160" y="476" width="100" height="66" rx="8" fill="#252e3d" stroke="#3b475c"/>
+  <rect x="172" y="486" width="76" height="44" rx="4" fill="#0f172a"/>
+  <rect x="64" y="464" width="60" height="22" rx="11" fill="#18301c" stroke="#22c55e" stroke-opacity="0.5"/>
+  <text x="94" y="479" fill="#86efac" font-family="ui-sans-serif, system-ui, sans-serif" font-size="11" font-weight="600" text-anchor="middle">FOUND</text>
+  <text x="52" y="592" fill="#ffffff" font-family="ui-sans-serif, system-ui, sans-serif" font-size="16" font-weight="700">MacBook USB-C Charger</text>
+  <text x="52" y="616" fill="#8a96ab" font-family="ui-sans-serif, system-ui, sans-serif" font-size="12">Lecture Hall 204 · Front Row</text>
+  <text x="52" y="656" fill="#64748b" font-family="ui-monospace, monospace" font-size="11">2 hours ago</text>
+  <rect x="278" y="638" width="92" height="28" rx="6" fill="#1f2735" stroke="#334155"/>
+  <text x="324" y="656" fill="#d4ff00" font-family="ui-sans-serif, system-ui, sans-serif" font-size="11" font-weight="600" text-anchor="middle">Claim Item</text>
+
+  <!-- Card 4 -->
+  <rect x="404" y="436" width="350" height="248" rx="12" fill="#141820" stroke="#222938"/>
+  <rect x="420" y="452" width="318" height="114" rx="8" fill="#1b212c"/>
+  <circle cx="579" cy="509" r="24" fill="none" stroke="#d4ff00" stroke-width="3"/>
+  <line x1="596" y1="526" x2="616" y2="544" stroke="#d4ff00" stroke-width="4" stroke-linecap="round"/>
+  <rect x="432" y="464" width="52" height="22" rx="11" fill="#3a1214" stroke="#E10600" stroke-opacity="0.7"/>
+  <text x="458" y="479" fill="#fca5a5" font-family="ui-sans-serif, system-ui, sans-serif" font-size="11" font-weight="600" text-anchor="middle">LOST</text>
+  <text x="420" y="592" fill="#ffffff" font-family="ui-sans-serif, system-ui, sans-serif" font-size="16" font-weight="700">Hostel Keychain (Blue Lanyard)</text>
+  <text x="420" y="616" fill="#8a96ab" font-family="ui-sans-serif, system-ui, sans-serif" font-size="12">Sports Complex · North Gate</text>
+  <text x="420" y="656" fill="#64748b" font-family="ui-monospace, monospace" font-size="11">3 hours ago</text>
+  <rect x="646" y="638" width="92" height="28" rx="6" fill="#1f2735" stroke="#334155"/>
+  <text x="692" y="656" fill="#e2e8f0" font-family="ui-sans-serif, system-ui, sans-serif" font-size="11" font-weight="600" text-anchor="middle">Message</text>
+
+  <!-- Right Panel: Interactive Campus Map -->
+  <rect x="774" y="178" width="470" height="506" rx="12" fill="#12161e" stroke="#222938"/>
+  <text x="798" y="210" fill="#ffffff" font-family="ui-sans-serif, system-ui, sans-serif" font-size="15" font-weight="700">Live Campus Map</text>
+  <text x="1156" y="210" fill="#d4ff00" font-family="ui-monospace, monospace" font-size="11">● 6 ACTIVE PINS</text>
+  <!-- Map Grid -->
+  <rect x="794" y="226" width="430" height="390" rx="10" fill="#0c0f15" stroke="#1e2533"/>
+  <g stroke="#1a2230" stroke-width="1">
+    <line x1="794" y1="290" x2="1224" y2="290"/>
+    <line x1="794" y1="355" x2="1224" y2="355"/>
+    <line x1="794" y1="420" x2="1224" y2="420"/>
+    <line x1="794" y1="485" x2="1224" y2="485"/>
+    <line x1="794" y1="550" x2="1224" y2="550"/>
+    <line x1="880" y1="226" x2="880" y2="616"/>
+    <line x1="966" y1="226" x2="966" y2="616"/>
+    <line x1="1052" y1="226" x2="1052" y2="616"/>
+    <line x1="1138" y1="226" x2="1138" y2="616"/>
+  </g>
+  <!-- Campus Buildings -->
+  <rect x="830" y="264" width="110" height="72" rx="6" fill="#18202c" stroke="#2d394d"/>
+  <text x="885" y="304" fill="#64748b" font-family="ui-sans-serif, system-ui, sans-serif" font-size="11" text-anchor="middle">Central Library</text>
+  <rect x="1030" y="300" width="140" height="84" rx="6" fill="#18202c" stroke="#2d394d"/>
+  <text x="1100" y="346" fill="#64748b" font-family="ui-sans-serif, system-ui, sans-serif" font-size="11" text-anchor="middle">Engineering Block B</text>
+  <rect x="875" y="455" width="130" height="76" rx="6" fill="#18202c" stroke="#2d394d"/>
+  <text x="940" y="497" fill="#64748b" font-family="ui-sans-serif, system-ui, sans-serif" font-size="11" text-anchor="middle">Student Union</text>
+  <!-- Glowing Pins -->
+  <circle cx="910" cy="295" r="36" fill="url(#pinGlow1)"/>
+  <circle cx="910" cy="295" r="8" fill="#d4ff00"/>
+  <circle cx="1095" cy="342" r="38" fill="url(#pinGlow2)"/>
+  <circle cx="1095" cy="342" r="8" fill="#E10600"/>
+  <circle cx="965" cy="488" r="30" fill="url(#pinGlow1)"/>
+  <circle cx="965" cy="488" r="7" fill="#d4ff00"/>
+  <!-- Map Footer Legend -->
+  <circle cx="812" cy="650" r="5" fill="#d4ff00"/>
+  <text x="826" y="654" fill="#94a3b8" font-family="ui-sans-serif, system-ui, sans-serif" font-size="12">Found Item</text>
+  <circle cx="932" cy="650" r="5" fill="#E10600"/>
+  <text x="946" y="654" fill="#94a3b8" font-family="ui-sans-serif, system-ui, sans-serif" font-size="12">Lost Report</text>
+  <text x="1220" y="654" fill="#64748b" font-family="ui-monospace, monospace" font-size="11" text-anchor="end">94% Recovery Rate</text>
+</svg>
