@@ -1,6 +1,14 @@
-import { AnimatePresence, motion, useScroll, useTransform, useMotionValueEvent } from 'framer-motion'
+import {
+  AnimatePresence,
+  motion,
+  useMotionValueEvent,
+  useReducedMotion,
+  useScroll,
+  useTransform,
+} from 'framer-motion'
 import { Menu, X } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
+import { DURATION, EASE_OUT_EXPO } from '../../config/motion'
 import { navLinks } from '../../data/navigation'
 import { useActiveSection } from '../../hooks/useActiveSection'
 import { cn } from '../../utils/cn'
@@ -14,6 +22,7 @@ interface NavbarProps {
   isFramesPaused: boolean
   onToggleFrames: () => void
   highlightControls?: boolean
+  onDismissHint?: () => void
 }
 
 export function Navbar({
@@ -22,25 +31,23 @@ export function Navbar({
   isFramesPaused,
   onToggleFrames,
   highlightControls = false,
+  onDismissHint,
 }: NavbarProps) {
+  const reducedMotion = useReducedMotion()
   const activeId = useActiveSection(sectionIds)
   const [mobileOpen, setMobileOpen] = useState(false)
   const [hasScrolled, setHasScrolled] = useState(false)
   const [isScrolling, setIsScrolling] = useState(false)
   const scrollDebounceRef = useRef<number | null>(null)
 
-  // Framer Motion scroll values
   const { scrollYProgress } = useScroll()
   const ersRaw = useTransform(scrollYProgress, [0, 1], [100, 0])
   const ersRounded = useTransform(ersRaw, (v) => Math.round(v))
 
-  // useMotionValueEvent to track scroll progress and debounce "isScrolling" state
   useMotionValueEvent(scrollYProgress, 'change', (latest) => {
-    // Toggle hasScrolled based on a small threshold (2% scroll)
     const scrolled = typeof latest === 'number' ? latest > 0.02 : false
     setHasScrolled(scrolled)
 
-    // Handle DRS scrolling indicator with a short debounce
     setIsScrolling(true)
     if (scrollDebounceRef.current) {
       window.clearTimeout(scrollDebounceRef.current)
@@ -51,7 +58,6 @@ export function Navbar({
     }, 150)
   })
 
-  // clean up any outstanding timeout on unmount
   useEffect(() => {
     return () => {
       if (scrollDebounceRef.current) {
@@ -61,167 +67,172 @@ export function Navbar({
   }, [])
 
   return (
-    <header className="fixed inset-x-0 top-0 z-50 px-2 pt-[max(env(safe-area-inset-top),0.5rem)] sm:px-6 sm:pt-4">
-      <motion.nav
-        layout
-        animate={{ width: 'min(42rem, calc(100vw - 1rem))' }}
-        transition={{ type: 'spring', stiffness: 160, damping: 28 }}
+    <header className="fixed inset-x-0 top-0 z-[var(--z-navbar)] px-2 pt-[max(env(safe-area-inset-top),0.5rem)] sm:px-6 sm:pt-3.5">
+      <nav
         className={cn(
-          'glass-hud mx-auto flex w-full max-w-2xl items-center justify-between gap-1.5 rounded-full border-2 px-3.5 py-1.5 min-h-[52px] transform-gpu will-change-transform sm:gap-2 sm:px-6 lg:justify-center lg:gap-8 lg:py-2',
-          highlightControls ? 'overflow-visible' : 'overflow-hidden',
+          'surface-overlay mx-auto flex min-h-[48px] w-full max-w-2xl items-center justify-between gap-1 overflow-hidden rounded-[var(--radius-pill)] px-2.5 py-1 transition-colors duration-[var(--duration-base)] sm:gap-2 sm:px-6 lg:justify-center lg:gap-8',
           hasScrolled
-            ? 'border-lime-500/30 shadow-[0_0_30px_rgba(132,204,22,0.12)]'
+            ? 'border-lime-500/30 shadow-[0_0_24px_rgba(132,204,22,0.1)]'
             : 'border-white/10',
         )}
         aria-label="Main navigation"
       >
         <a
           href="#home"
-          className={cn(
-            'group flex min-w-0 shrink-0 items-center gap-1.5 transform-gpu will-change-transform transition-all duration-700 ease-[cubic-bezier(0.4,0,0.2,1)] sm:gap-2',
-            hasScrolled ? 'translate-x-0 scale-95' : 'translate-x-0 scale-100',
-          )}
+          className="flex min-h-10 min-w-0 shrink-0 items-center gap-1 rounded-full pr-0.5 transition-opacity duration-[var(--duration-fast)] hover:opacity-90 sm:min-h-11 sm:gap-2 sm:pr-1"
         >
-          <span className="scale-[0.78] origin-left -mr-2 sm:mr-0 sm:scale-100">
+          <span className="-mr-2 origin-left scale-[0.76] sm:mr-0 sm:scale-95">
             <TrackMapLogo />
           </span>
-          <span className="whitespace-nowrap font-display text-[9px] font-bold uppercase tracking-[0.12em] text-white sm:text-sm sm:tracking-[0.18em]">
+          <span className="whitespace-nowrap font-display text-[9px] font-bold uppercase tracking-[0.1em] text-[var(--color-f1-white)] sm:text-xs sm:tracking-[0.14em]">
             Race Control
           </span>
         </a>
 
-        <motion.div
-          layout
-          transition={{ type: 'spring', stiffness: 200, damping: 25 }}
-          className={cn(
-            'flex min-w-0 shrink-0 items-center gap-2 whitespace-nowrap font-mono text-[10px] uppercase tracking-wider leading-none sm:text-xs lg:gap-6',
-            highlightControls ? 'overflow-visible' : 'overflow-hidden',
-          )}
-        >
+        <div className="flex shrink-0 items-center gap-1 whitespace-nowrap font-mono-data text-[10px] uppercase leading-none sm:gap-2 sm:text-xs lg:gap-6">
           <button
             type="button"
             onClick={onToggleFrames}
+            title={
+              isFramesPaused
+                ? 'Enable scroll-driven backdrop frames'
+                : 'Pause scroll-driven backdrop frames'
+            }
+            aria-pressed={!isFramesPaused}
+            aria-label={
+              isFramesPaused
+                ? 'Enable scroll-driven backdrop frames'
+                : 'Pause scroll-driven backdrop frames'
+            }
             className={cn(
-              'relative cursor-pointer rounded-sm px-1.5 py-1 font-mono text-[10px] uppercase tracking-wider leading-none sm:text-xs transition-colors duration-150',
+              'min-h-10 cursor-pointer rounded-full px-1.5 py-1.5 transition-all duration-[var(--duration-fast)] active:scale-[0.98] sm:min-h-11 sm:px-2',
               isFramesPaused
                 ? highlightControls
                   ? 'text-emerald-300'
                   : 'text-zinc-500 hover:text-zinc-300'
                 : hasScrolled
-                  ? 'text-emerald-400 font-bold drop-shadow-[0_0_8px_rgba(52,211,153,0.5)] hover:text-emerald-300'
-                  : 'text-emerald-500/70 hover:text-emerald-400',
+                  ? 'font-bold text-emerald-400 drop-shadow-[0_0_8px_rgba(52,211,153,0.45)] hover:text-emerald-300'
+                  : 'text-emerald-500/80 hover:text-emerald-400',
             )}
-            aria-pressed={isFramesPaused}
-            aria-label={isFramesPaused ? 'Resume frame scroll animation' : 'Pause frame scroll animation'}
           >
-            {highlightControls && (
-              <>
-                <motion.span
-                  aria-hidden
-                  className="pointer-events-none absolute inset-0 rounded-sm border border-emerald-400/75"
-                  animate={{ opacity: [0.35, 1, 0.35], scale: [1, 1.07, 1] }}
-                  transition={{ duration: 1.4, repeat: Infinity, ease: 'easeInOut' }}
-                />
-                <motion.span
-                  aria-hidden
-                  initial={{ opacity: 0, y: -4 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ delay: 0.75, duration: 0.3 }}
-                  className="absolute left-1/2 top-full mt-3 -translate-x-1/2 whitespace-nowrap rounded-sm border border-emerald-400/40 bg-neutral-950/95 px-2 py-1 font-mono text-[9px] tracking-widest text-emerald-300 shadow-lg"
-                >
-                  <span className="absolute -top-1 left-1/2 h-2 w-2 -translate-x-1/2 rotate-45 border-l border-t border-emerald-400/40 bg-neutral-950" />
-                  Click · Scroll Video
-                </motion.span>
-              </>
-            )}
             DRS: {isFramesPaused ? 'ENABLE' : isScrolling ? 'ENABLED' : 'AVAILABLE'}
           </button>
-          <span className="hidden text-cyan-400 sm:inline">
-            ERS: <motion.span>{ersRounded}</motion.span>%
+
+          <span
+            className="hidden items-center text-cyan-400 sm:inline-flex"
+            title="Scroll energy remaining"
+          >
+            ERS:&nbsp;<motion.span className="tabular-nums">{ersRounded}</motion.span>%
           </span>
+
           <button
             type="button"
             onClick={onToggleHud}
-            className={cn(
-              'relative hidden cursor-pointer rounded-sm px-1.5 py-1 font-mono text-[10px] uppercase tracking-wider leading-none sm:inline-block sm:text-xs',
-              'transition-all duration-150',
-              isHudVisible
-                ? 'text-[#d4ff00] hover:text-white hover:drop-shadow-[0_0_6px_rgba(212,255,0,0.6)]'
-                : 'text-zinc-600 hover:text-zinc-400',
-            )}
+            title={isHudVisible ? 'Hide telemetry HUD' : 'Show telemetry HUD'}
             aria-pressed={isHudVisible}
             aria-label={isHudVisible ? 'Hide telemetry HUD' : 'Show telemetry HUD'}
-          >
-            {highlightControls && (
-              <>
-                <motion.span
-                  aria-hidden
-                  className="pointer-events-none absolute inset-0 rounded-sm border border-[#d4ff00]/75"
-                  animate={{ opacity: [0.35, 1, 0.35], scale: [1, 1.07, 1] }}
-                  transition={{ duration: 1.4, delay: 0.35, repeat: Infinity, ease: 'easeInOut' }}
-                />
-                <motion.span
-                  aria-hidden
-                  initial={{ opacity: 0, y: -4 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ delay: 0.95, duration: 0.3 }}
-                  className="absolute left-1/2 top-full mt-3 -translate-x-1/2 whitespace-nowrap rounded-sm border border-[#d4ff00]/40 bg-neutral-950/95 px-2 py-1 font-mono text-[9px] tracking-widest text-[#d4ff00] shadow-lg"
-                >
-                  <span className="absolute -top-1 left-1/2 h-2 w-2 -translate-x-1/2 rotate-45 border-l border-t border-[#d4ff00]/40 bg-neutral-950" />
-                  Click · Telemetry
-                </motion.span>
-              </>
+            className={cn(
+              'hidden min-h-11 cursor-pointer rounded-full px-2 py-1.5 transition-all duration-[var(--duration-fast)] active:scale-[0.98] sm:inline-flex sm:items-center',
+              isHudVisible
+                ? 'text-[#d4ff00] hover:text-white hover:drop-shadow-[0_0_6px_rgba(212,255,0,0.5)]'
+                : 'text-zinc-500 hover:text-zinc-300',
             )}
+          >
             HUD: {isHudVisible ? 'ON' : 'OFF'}
           </button>
-        </motion.div>
 
-        <button
-          type="button"
-          className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-zinc-300 transition-colors hover:bg-white/10 hover:text-white md:hidden touch-manipulation"
-          onClick={() => setMobileOpen((o) => !o)}
-          aria-expanded={mobileOpen}
-          aria-label={mobileOpen ? 'Close menu' : 'Open menu'}
-        >
-          {mobileOpen ? <X size={18} /> : <Menu size={18} />}
-        </button>
-      </motion.nav>
+          <button
+            type="button"
+            className="flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center rounded-full text-zinc-200 transition-colors duration-[var(--duration-fast)] hover:bg-white/10 hover:text-white active:scale-[0.98] sm:h-11 sm:w-11 lg:hidden touch-manipulation"
+            onClick={() => setMobileOpen((o) => !o)}
+            aria-expanded={mobileOpen}
+            aria-controls="mobile-nav-menu"
+            aria-label={mobileOpen ? 'Close navigation menu' : 'Open navigation menu'}
+          >
+            {mobileOpen ? <X size={18} aria-hidden /> : <Menu size={18} aria-hidden />}
+          </button>
+        </div>
+      </nav>
 
+      {/* Non-overlapping, dismissible 7.5s control hint */}
+      <AnimatePresence>
+        {highlightControls && !mobileOpen && (
+          <motion.div
+            initial={reducedMotion ? false : { opacity: 0, y: -6 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -6 }}
+            transition={{ duration: DURATION.fast, ease: EASE_OUT_EXPO }}
+            className="surface-overlay mx-auto mt-2 flex w-fit max-w-full items-center gap-3 rounded-[var(--radius-pill)] px-3.5 py-1.5 font-mono-data text-[11px] text-zinc-300"
+            role="status"
+          >
+            <span>
+              Tip: toggle <strong className="text-[var(--color-f1-lime)]">DRS</strong> for scroll
+              frames or <strong className="text-[var(--color-f1-lime)]">HUD</strong> for telemetry
+            </span>
+            {onDismissHint && (
+              <button
+                type="button"
+                onClick={onDismissHint}
+                aria-label="Dismiss tip"
+                className="flex h-6 w-6 shrink-0 cursor-pointer items-center justify-center rounded-full text-zinc-400 hover:bg-white/10 hover:text-white"
+              >
+                <X size={12} aria-hidden />
+              </button>
+            )}
+          </motion.div>
+        )}
+      </AnimatePresence>
+
+      {/* Thumb-friendly mobile navigation menu */}
       <AnimatePresence>
         {mobileOpen && (
           <motion.div
-            initial={{ opacity: 0, y: -8 }}
+            id="mobile-nav-menu"
+            initial={reducedMotion ? false : { opacity: 0, y: -8 }}
             animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -8 }}
-            className="glass-hud mx-auto mt-2 max-w-6xl rounded-sm border border-white/10 p-4 lg:hidden"
+            exit={reducedMotion ? { opacity: 0 } : { opacity: 0, y: -8 }}
+            transition={{ duration: DURATION.fast, ease: EASE_OUT_EXPO }}
+            className="surface-overlay mx-auto mt-2 max-w-3xl p-3 lg:hidden"
           >
             <ul className="flex flex-col gap-1">
-              {navLinks.map((link) => (
-                <li key={link.id}>
-                  <a
-                    href={link.href}
-                    onClick={() => {
-                      setMobileOpen(false)
-                    }}
-                    className={cn(
-                      'block rounded-sm px-4 py-3 font-display text-sm font-bold uppercase tracking-wider',
-                      activeId === link.id
-                        ? 'border border-[#E10600]/50 bg-[#E10600]/15 text-white'
-                        : 'text-zinc-500 hover:bg-white/5 hover:text-white',
-                    )}
-                  >
-                    {link.label}
-                  </a>
-                </li>
-              ))}
-              <li className="mt-2 border-t border-white/10 pt-2 sm:hidden">
+              {navLinks.map((link) => {
+                const isActive = activeId === link.id
+                return (
+                  <li key={link.id}>
+                    <a
+                      href={link.href}
+                      onClick={() => setMobileOpen(false)}
+                      aria-current={isActive ? 'page' : undefined}
+                      className={cn(
+                        'flex min-h-12 items-center justify-between rounded-[var(--radius-control)] px-4 py-2.5 font-display text-sm font-bold uppercase tracking-[0.08em] transition-colors',
+                        isActive
+                          ? 'border border-[var(--color-f1-red)]/60 bg-[var(--color-f1-red)]/15 text-white'
+                          : 'text-zinc-300 hover:bg-white/5 hover:text-white',
+                      )}
+                    >
+                      <span>{link.label}</span>
+                      {link.gear && (
+                        <span className="font-mono-data text-[11px] text-zinc-400">
+                          G{link.gear}
+                        </span>
+                      )}
+                    </a>
+                  </li>
+                )
+              })}
+              <li className="mt-1.5 border-t border-white/10 pt-2 sm:hidden">
                 <button
                   type="button"
                   onClick={onToggleHud}
-                  className="flex w-full items-center justify-between rounded-sm px-4 py-2.5 font-mono text-xs uppercase tracking-wider text-zinc-300 hover:bg-white/5"
+                  aria-pressed={isHudVisible}
+                  className="flex min-h-12 w-full cursor-pointer items-center justify-between rounded-[var(--radius-control)] px-4 py-2.5 font-mono-data text-xs uppercase text-zinc-300 hover:bg-white/5"
                 >
                   <span>Telemetry HUD</span>
-                  <span className={isHudVisible ? 'text-[#d4ff00]' : 'text-zinc-500'}>
+                  <span
+                    className={
+                      isHudVisible ? 'font-semibold text-[var(--color-f1-lime)]' : 'text-zinc-500'
+                    }
+                  >
                     {isHudVisible ? 'ON' : 'OFF'}
                   </span>
                 </button>

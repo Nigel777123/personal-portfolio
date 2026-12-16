@@ -9,10 +9,10 @@ export function RpmShiftLights() {
 
   return (
     <div
-      className="pointer-events-none fixed inset-x-0 top-[4.25rem] z-40 hidden justify-center gap-1 px-4 md:flex sm:top-[4.5rem]"
+      className="pointer-events-none fixed inset-x-0 top-[4.1rem] z-[var(--z-hud)] hidden justify-center px-4 md:flex"
       aria-hidden
     >
-      <div className="flex gap-0.5 rounded-sm border border-white/10 bg-neutral-950/80 px-2 py-1 backdrop-blur-md">
+      <div className="flex gap-1 rounded-[var(--radius-control)] border border-white/10 bg-[var(--color-carbon-950)]/85 px-2.5 py-1 backdrop-blur-md">
         {Array.from({ length: LIGHT_COUNT }).map((_, i) => (
           <RpmLight key={i} index={i} total={LIGHT_COUNT} progress={rpmProgress} />
         ))}
@@ -31,18 +31,18 @@ function RpmLight({
   progress: ReturnType<typeof useF1Scroll>['rpmProgress']
 }) {
   const threshold = (index + 1) / total
-  const opacity = useTransform(progress, (p) => (p >= threshold - 1 / total ? 1 : 0.15))
+  const opacity = useTransform(progress, (p) => (p >= threshold - 1 / total ? 1 : 0.14))
 
   const colorClass =
     index < total * 0.5
-      ? 'bg-[#00ff57] shadow-[0_0_8px_#00ff57]'
-      : index < total * 0.85
-        ? 'bg-[#ffee00] shadow-[0_0_8px_#ffee00]'
-        : 'bg-[#ff0000] shadow-[0_0_10px_#ff0000]'
+      ? 'bg-[var(--color-f1-lime)]'
+      : index < total * 0.8
+        ? 'bg-amber-400'
+        : 'bg-[var(--color-f1-red)]'
 
   return (
     <motion.div
-      className={cn('h-2.5 w-2 rounded-sm transition-colors sm:h-3 sm:w-2.5', colorClass)}
+      className={cn('h-1.5 w-2 rounded-[2px]', colorClass)}
       style={{ opacity }}
     />
   )

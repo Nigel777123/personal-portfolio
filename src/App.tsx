@@ -1,5 +1,6 @@
 import { lazy, Suspense, useEffect, useRef, useState, type ReactNode } from 'react'
 import { motion, useReducedMotion, useScroll, useTransform } from 'framer-motion'
+import { DURATION, EASE_OUT_EXPO } from './config/motion'
 import { F1ScrollProvider } from './context/F1ScrollContext'
 import { RaceAtmosphereBackdrop } from './components/layout/RaceAtmosphereBackdrop'
 import { HeroVideoBackdrop } from './components/layout/HeroVideoBackdrop'
@@ -27,8 +28,16 @@ const Contact = lazy(() =>
 
 function SectionFallback() {
   return (
-    <div className="section-padding mx-auto max-w-6xl">
-      <div className="h-64 animate-pulse rounded-sm border border-white/10 bg-neutral-900/50" />
+    <div className="section-padding mx-auto max-w-6xl" aria-hidden="true">
+      <div className="mb-10 max-w-md space-y-3">
+        <div className="h-3 w-28 animate-pulse rounded bg-white/10" />
+        <div className="h-9 w-64 animate-pulse rounded bg-white/10" />
+        <div className="h-4 w-full animate-pulse rounded bg-white/5" />
+      </div>
+      <div className="grid gap-6 sm:grid-cols-2">
+        <div className="surface-base h-72 animate-pulse" />
+        <div className="surface-base h-72 animate-pulse" />
+      </div>
     </div>
   )
 }
@@ -46,14 +55,13 @@ function HeroScrollSection({
     offset: ['start start', 'end start'],
   })
 
-  const opacity = useTransform(scrollYProgress, [0, 0.6, 0.95], [1, 1, 0])
-  const y = useTransform(scrollYProgress, [0, 0.6, 0.95], [0, 0, -36])
-  const scale = useTransform(scrollYProgress, [0, 0.6, 0.95], [1, 1, 0.97])
+  const opacity = useTransform(scrollYProgress, [0, 0.72, 1], [1, 1, 0.2])
+  const y = useTransform(scrollYProgress, [0, 0.72, 1], [0, 0, -20])
 
   if (reducedMotion) return <>{children}</>
 
   return (
-    <motion.div ref={ref} style={{ opacity, y, scale }} className="will-change-transform">
+    <motion.div ref={ref} style={{ opacity, y }} className="will-change-transform">
       {children}
     </motion.div>
   )
@@ -72,14 +80,14 @@ function RaceScrollSection({
     offset: ['start end', 'end start'],
   })
 
-  const opacity = useTransform(scrollYProgress, [0, 0.14, 0.84, 0.98], [0, 1, 1, 0])
-  const y = useTransform(scrollYProgress, [0, 0.14, 0.84, 0.98], [36, 0, 0, -36])
-  const scale = useTransform(scrollYProgress, [0, 0.14, 0.84, 0.98], [0.97, 1, 1, 0.97])
+  // Subtle entrance & exit; never hides content at edges during fast scrolls
+  const opacity = useTransform(scrollYProgress, [0, 0.08, 0.92, 1], [0.45, 1, 1, 0.55])
+  const y = useTransform(scrollYProgress, [0, 0.1, 0.9, 1], [20, 0, 0, -20])
 
   if (reducedMotion) return <>{children}</>
 
   return (
-    <motion.div ref={ref} style={{ opacity, y, scale }} className="will-change-transform">
+    <motion.div ref={ref} style={{ opacity, y }} className="will-change-transform">
       {children}
     </motion.div>
   )
@@ -87,7 +95,9 @@ function RaceScrollSection({
 
 export default function App() {
   const reducedMotion = useReducedMotion()
-  const [isHudVisible, setIsHudVisible] = useState(true)
+  const [isHudVisible, setIsHudVisible] = useState(() =>
+    typeof window !== 'undefined' ? window.innerWidth >= 768 : true,
+  )
   const [isFramesPaused, setIsFramesPaused] = useState(true)
   const [showControlHint, setShowControlHint] = useState(true)
 
@@ -98,7 +108,11 @@ export default function App() {
 
   return (
     <F1ScrollProvider>
-      <div className="relative isolate min-h-screen overflow-x-clip bg-zinc-950">
+      <div className="relative isolate min-h-screen overflow-x-clip bg-[var(--color-carbon-950)]">
+        <a href="#main-content" className="skip-link">
+          Skip to main content
+        </a>
+
         <RaceAtmosphereBackdrop />
         <HeroVideoBackdrop paused={isFramesPaused} />
         <F1DataDustBackground />
@@ -117,9 +131,10 @@ export default function App() {
             setShowControlHint(false)
           }}
           highlightControls={showControlHint && !reducedMotion}
+          onDismissHint={() => setShowControlHint(false)}
         />
         <SpeedometerHUD isVisible={isHudVisible} />
-        <main className="relative z-10">
+        <main id="main-content" className="relative z-[var(--z-content)]">
           <HeroScrollSection reducedMotion={reducedMotion}>
             <Hero />
           </HeroScrollSection>
@@ -139,10 +154,12 @@ export default function App() {
           </Suspense>
         </main>
         <motion.div
-          initial={reducedMotion ? false : { opacity: 0, y: 24 }}
+          initial={reducedMotion ? false : { opacity: 0, y: 16 }}
           whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ amount: 0.15 }}
-          transition={reducedMotion ? { duration: 0 } : { duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
+          viewport={{ once: true, amount: 0.15 }}
+          transition={
+            reducedMotion ? { duration: 0 } : { duration: DURATION.base, ease: EASE_OUT_EXPO }
+          }
         >
           <Footer />
         </motion.div>

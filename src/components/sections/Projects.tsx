@@ -1,13 +1,14 @@
-import { AnimatePresence, motion } from 'framer-motion'
-import { Code2, ExternalLink, Gauge } from 'lucide-react'
-import { useMemo, useState } from 'react'
-import { projectFilters, getProjects, getPrototypeCover } from '../../data/projects'
+import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
+import { Code2, ExternalLink } from 'lucide-react'
+import { useMemo, useRef, useState } from 'react'
+import { DURATION, EASE_OUT_EXPO } from '../../config/motion'
+import { getProjects, getPrototypeCover, projectFilters } from '../../data/projects'
 import type { Project, ProjectCategory } from '../../types'
 import { cn } from '../../utils/cn'
 import { SectionHeading } from '../ui/SectionHeading'
 
-function PitLaneCard({ project }: { project: Project }) {
-  const [tapped, setTapped] = useState(false)
+function PitLaneCard({ project, index }: { project: Project; index: number }) {
+  const reducedMotion = useReducedMotion()
   const [useFallback, setUseFallback] = useState(false)
   const [imgFailed, setImgFailed] = useState(false)
   const fallbackCover = getPrototypeCover(project)
@@ -23,113 +24,107 @@ function PitLaneCard({ project }: { project: Project }) {
   }
 
   return (
-    <article
-      onClick={() => setTapped((prev) => !prev)}
-      className={cn(
-        'glass-pit group relative flex h-full flex-col overflow-hidden rounded-sm transition-all duration-300 hover:scale-[1.02] hover:f1-tire-glow',
-        tapped && 'f1-tire-glow',
-      )}
-    >
-      <div className="absolute left-0 top-0 z-10 flex w-full items-center justify-between px-2.5 py-2">
-        <span className="bg-[#E10600] px-2 py-0.5 font-mono-data text-[9px] font-bold uppercase text-white">
-          Bay {project.id}
+    <article className="surface-raised group relative flex h-full flex-col overflow-hidden transition-[border-color,transform] duration-[var(--duration-fast)] hover:border-white/20">
+      <div className="pointer-events-none absolute inset-x-0 top-0 z-10 flex items-center justify-between px-3 py-2.5">
+        <span className="rounded-[var(--radius-control)] bg-[var(--color-f1-red)] px-2 py-0.5 font-mono-data text-[10px] font-semibold uppercase text-white">
+          Bay {String(index + 1).padStart(2, '0')}
         </span>
-        <span className="rounded-sm border border-white/10 bg-black/60 px-2 py-0.5 font-mono-data text-[9px] uppercase text-[#d4ff00] backdrop-blur-sm sm:hidden">
-          {project.performance}% Perf
+        <span className="rounded-[var(--radius-control)] border border-white/15 bg-[var(--color-carbon-950)]/80 px-2 py-0.5 font-mono-data text-[10px] tabular-nums text-[var(--color-f1-lime)] backdrop-blur-sm">
+          {project.performance}%
         </span>
       </div>
 
+      {/* Consistent 16:9 aspect ratio prevents CLS across live screenshots and prototypes */}
       <div
-        className="relative h-40 w-full overflow-hidden border-b border-white/10 sm:h-44"
+        className="relative aspect-video w-full overflow-hidden border-b border-white/10 bg-[var(--color-carbon-900)]"
         style={
           isImageUrl
             ? undefined
-            : { background: imgFailed ? 'linear-gradient(135deg, #1a0000 0%, #E10600 40%, #0a0a0a 100%)' : project.image }
+            : {
+                background: imgFailed
+                  ? 'linear-gradient(135deg, #141418 0%, #24242b 100%)'
+                  : project.image,
+              }
         }
       >
         {isImageUrl && (
           <img
             src={imgSrc}
-            alt={project.title}
+            alt={`${project.title} preview`}
+            width={640}
+            height={360}
             loading="lazy"
+            decoding="async"
             onError={handleImageError}
-            className="h-full w-full object-cover object-top transition-transform duration-500 group-hover:scale-105"
+            className="h-full w-full object-cover object-top transition-transform duration-500 ease-[var(--ease-out-expo)] group-hover:scale-[1.03]"
           />
         )}
-        <div className="absolute inset-0 bg-gradient-to-t from-neutral-950/90 via-neutral-950/20 to-transparent transition-colors duration-300 group-hover:bg-neutral-950/75" />
-        <div className="absolute inset-0 hidden flex-col items-center justify-center gap-3 p-6 opacity-0 transition-opacity duration-300 group-hover:opacity-100 sm:flex">
-          <p className="text-center text-sm leading-relaxed text-zinc-200">{project.description}</p>
-          <div className="w-full max-w-[200px]">
-            <div className="mb-1 flex justify-between font-mono-data text-[9px] uppercase text-zinc-500">
-              <span>Perf</span>
-              <span className="text-[#d4ff00]">{project.performance}%</span>
-            </div>
-            <div className="h-1.5 overflow-hidden rounded-sm bg-neutral-800">
-              <motion.div
-                className="h-full bg-gradient-to-r from-[#E10600] to-[#d4ff00]"
-                initial={{ width: 0 }}
-                whileInView={{ width: `${project.performance}%` }}
-                viewport={{ once: true }}
-                transition={{ duration: 0.8 }}
-              />
-            </div>
-          </div>
-        </div>
+        <div
+          className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[var(--color-carbon-950)]/85 via-transparent to-[var(--color-carbon-950)]/30"
+          aria-hidden
+        />
       </div>
 
-      <div className="flex flex-1 flex-col p-4 sm:p-5">
-        <div className="flex items-start justify-between gap-2">
-          <h3 className="font-display text-base font-bold uppercase tracking-wide text-white sm:text-lg">
-            {project.title}
-          </h3>
-          <Gauge className="h-4 w-4 shrink-0 text-[#d4ff00] opacity-60" />
-        </div>
+      <div className="flex flex-1 flex-col p-5">
+        <h3 className="font-display text-base font-bold uppercase tracking-[0.04em] text-[var(--color-f1-white)] sm:text-lg">
+          {project.title}
+        </h3>
 
-        {/* Always-visible description & telemetry bar on mobile */}
-        <p className="mt-2 line-clamp-3 text-xs leading-relaxed text-zinc-300 sm:hidden">
+        <p className="mt-2 line-clamp-3 text-sm leading-relaxed text-zinc-300">
           {project.description}
         </p>
 
-        <div className="mt-3 sm:hidden">
-          <div className="h-1 overflow-hidden rounded-sm bg-neutral-800">
+        {/* Telemetry performance bar */}
+        <div className="mt-4">
+          <div className="mb-1 flex items-center justify-between font-mono-data text-[10px] uppercase text-zinc-400">
+            <span>Telemetry</span>
+            <span className="tabular-nums text-[var(--color-f1-lime)]">
+              {project.performance}%
+            </span>
+          </div>
+          <div className="h-1 overflow-hidden rounded-full bg-white/10">
             <motion.div
-              className="h-full bg-gradient-to-r from-[#E10600] to-[#d4ff00]"
-              initial={{ width: 0 }}
+              className="h-full bg-[var(--color-f1-red)]"
+              initial={reducedMotion ? { width: `${project.performance}%` } : { width: 0 }}
               whileInView={{ width: `${project.performance}%` }}
               viewport={{ once: true }}
-              transition={{ duration: 0.8 }}
+              transition={
+                reducedMotion
+                  ? { duration: 0 }
+                  : { duration: DURATION.slow, ease: EASE_OUT_EXPO }
+              }
             />
           </div>
         </div>
 
-        <div className="mt-3 flex flex-wrap gap-1.5">
+        <ul className="mt-4 flex flex-wrap gap-1.5" aria-label="Technologies used">
           {project.tech.map((tag) => (
-            <span
+            <li
               key={tag}
-              className="rounded-sm border border-white/10 bg-neutral-800/80 px-2 py-0.5 font-mono-data text-[10px] uppercase tracking-wide text-zinc-400"
+              className="rounded-[var(--radius-control)] border border-white/10 bg-[var(--color-carbon-800)]/90 px-2 py-0.5 font-mono-data text-[11px] uppercase text-zinc-300"
             >
               {tag}
-            </span>
+            </li>
           ))}
-        </div>
+        </ul>
 
-        <div className="mt-auto flex gap-4 border-t border-white/5 pt-4">
+        <div className="mt-auto flex items-center gap-2 border-t border-white/10 pt-4">
           <a
             href={project.liveUrl}
-            className="inline-flex items-center gap-1.5 font-mono-data text-xs uppercase tracking-wider text-[#d4ff00] hover:text-white"
             target="_blank"
             rel="noreferrer"
+            className="inline-flex min-h-11 flex-1 items-center justify-center gap-1.5 rounded-[var(--radius-control)] bg-[var(--color-f1-red)] px-3 py-2 font-mono-data text-xs font-semibold uppercase text-white transition-all duration-[var(--duration-fast)] hover:bg-[var(--color-f1-red-hover)] active:scale-[0.98]"
           >
-            <ExternalLink size={14} />
+            <ExternalLink size={14} aria-hidden />
             Live
           </a>
           <a
             href={project.githubUrl}
-            className="inline-flex items-center gap-1.5 font-mono-data text-xs uppercase tracking-wider text-zinc-500 hover:text-white"
             target="_blank"
             rel="noreferrer"
+            className="inline-flex min-h-11 flex-1 items-center justify-center gap-1.5 rounded-[var(--radius-control)] border border-white/15 bg-[var(--color-carbon-800)] px-3 py-2 font-mono-data text-xs uppercase text-zinc-200 transition-all duration-[var(--duration-fast)] hover:border-white/30 hover:text-white active:scale-[0.98]"
           >
-            <Code2 size={14} />
+            <Code2 size={14} aria-hidden />
             Source
           </a>
         </div>
@@ -139,7 +134,10 @@ function PitLaneCard({ project }: { project: Project }) {
 }
 
 export function Projects() {
+  const reducedMotion = useReducedMotion()
   const [filter, setFilter] = useState<ProjectCategory>('all')
+  const [activeSlide, setActiveSlide] = useState(0)
+  const scrollerRef = useRef<HTMLUListElement>(null)
   const allProjects = getProjects()
 
   const filtered = useMemo(
@@ -147,61 +145,128 @@ export function Projects() {
     [filter, allProjects],
   )
 
+  const handleMobileScroll = () => {
+    const el = scrollerRef.current
+    if (!el || filtered.length <= 1) return
+    const cardWidth = el.scrollWidth / filtered.length
+    const idx = Math.round(el.scrollLeft / Math.max(1, cardWidth))
+    setActiveSlide(Math.max(0, Math.min(filtered.length - 1, idx)))
+  }
+
+  const scrollToSlide = (idx: number) => {
+    const el = scrollerRef.current
+    if (!el) return
+    const child = el.children[idx] as HTMLElement | undefined
+    child?.scrollIntoView({ behavior: reducedMotion ? 'auto' : 'smooth', inline: 'start', block: 'nearest' })
+    setActiveSlide(idx)
+  }
+
   return (
-    <section id="projects" className="section-padding mx-auto max-w-6xl">
+    <section
+      id="projects"
+      aria-labelledby="projects-heading"
+      className="section-padding mx-auto max-w-6xl"
+    >
       <SectionHeading
+        id="projects-heading"
+        sector="SECTOR 03"
         eyebrow="Pit Lane"
         title="Project Garage"
-        subtitle="Each build staged like a garage bay — specs on hover, performance telemetry included."
+        subtitle="Each build staged like a garage bay — live website previews, specs, and performance telemetry."
       />
 
-      <div className="mb-10 flex flex-wrap gap-2">
-        {projectFilters.map(({ label, value }) => (
-          <button
-            key={value}
-            type="button"
-            onClick={() => setFilter(value)}
-            className={cn(
-              'rounded-sm px-4 py-2 font-display text-xs font-bold uppercase tracking-wider transition-all',
-              filter === value
-                ? 'bg-[#E10600] text-white f1-red-glow'
-                : 'border border-white/15 bg-neutral-900 text-zinc-500 hover:border-[#d4ff00]/40 hover:text-white',
-            )}
-          >
-            {label}
-          </button>
-        ))}
-      </div>
-
-      <div className="mb-6 flex items-center justify-between sm:hidden">
-        <span className="font-mono-data text-[10px] uppercase tracking-[0.2em] text-zinc-500">
-          Pit Lane Garage
-        </span>
-        <span className="font-mono-data text-[10px] uppercase tracking-[0.2em] text-[#d4ff00]">
-          Swipe Bays →
-        </span>
-      </div>
-
-      <motion.ul
-        layout
-        className="flex snap-x snap-mandatory gap-4 overflow-x-auto pb-4 sm:grid sm:grid-cols-2 sm:gap-6 sm:overflow-visible sm:pb-0"
-      >
-        <AnimatePresence mode="popLayout">
-          {filtered.map((project) => (
-            <motion.li
-              key={project.id}
-              layout
-              initial={{ opacity: 0, scale: 0.96 }}
-              animate={{ opacity: 1, scale: 1 }}
-              exit={{ opacity: 0, scale: 0.96 }}
-              transition={{ duration: 0.3 }}
-              className="w-[82vw] shrink-0 snap-center sm:w-auto sm:shrink"
+      <div className="mb-8 flex flex-wrap gap-2" role="tablist" aria-label="Filter projects by category">
+        {projectFilters.map(({ label, value }) => {
+          const isActive = filter === value
+          return (
+            <button
+              key={value}
+              type="button"
+              role="tab"
+              aria-selected={isActive}
+              onClick={() => {
+                setFilter(value)
+                setActiveSlide(0)
+              }}
+              className={cn(
+                'min-h-11 cursor-pointer rounded-[var(--radius-control)] px-4 py-2 font-display text-xs font-bold uppercase tracking-[0.08em] transition-all duration-[var(--duration-fast)] active:scale-[0.98]',
+                isActive
+                  ? 'bg-[var(--color-f1-red)] text-white f1-red-glow'
+                  : 'border border-white/15 bg-[var(--color-carbon-900)] text-zinc-300 hover:border-white/30 hover:text-white',
+              )}
             >
-              <PitLaneCard project={project} />
-            </motion.li>
-          ))}
-        </AnimatePresence>
-      </motion.ul>
+              {label}
+            </button>
+          )
+        })}
+      </div>
+
+      {/* Mobile swipe header & counter */}
+      <div className="mb-3 flex items-center justify-between sm:hidden">
+        <span className="type-kicker text-[11px] text-zinc-400">Swipe Bays</span>
+        <span className="type-kicker text-[11px] tabular-nums text-[var(--color-f1-lime)]">
+          {String(activeSlide + 1).padStart(2, '0')} / {String(filtered.length).padStart(2, '0')}
+        </span>
+      </div>
+
+      <div className="relative">
+        {/* Subtle mobile edge fade to signal horizontal scrollability */}
+        <div
+          className="pointer-events-none absolute inset-y-0 right-0 z-10 w-6 bg-gradient-to-l from-[var(--color-carbon-950)] to-transparent sm:hidden"
+          aria-hidden
+        />
+
+        <motion.ul
+          ref={scrollerRef}
+          onScroll={handleMobileScroll}
+          layout={!reducedMotion}
+          className="no-scrollbar flex snap-x snap-mandatory gap-4 overflow-x-auto pb-3 sm:grid sm:grid-cols-2 sm:gap-6 sm:overflow-visible sm:pb-0"
+        >
+          <AnimatePresence mode="popLayout">
+            {filtered.map((project, idx) => (
+              <motion.li
+                key={project.id}
+                layout={!reducedMotion}
+                initial={reducedMotion ? false : { opacity: 0, scale: 0.97 }}
+                animate={{ opacity: 1, scale: 1 }}
+                exit={reducedMotion ? { opacity: 0 } : { opacity: 0, scale: 0.97 }}
+                transition={
+                  reducedMotion
+                    ? { duration: 0 }
+                    : { duration: DURATION.base, ease: EASE_OUT_EXPO }
+                }
+                className="w-[82vw] max-w-[360px] shrink-0 snap-center sm:w-auto sm:max-w-none sm:shrink"
+              >
+                <PitLaneCard project={project} index={idx} />
+              </motion.li>
+            ))}
+          </AnimatePresence>
+        </motion.ul>
+      </div>
+
+      {/* Mobile scroll progress dots */}
+      {filtered.length > 1 && (
+        <div className="mt-4 flex items-center justify-center gap-2 sm:hidden" aria-label="Carousel pagination">
+          {filtered.map((project, idx) => {
+            const isActive = idx === activeSlide
+            return (
+              <button
+                key={project.id}
+                type="button"
+                onClick={() => scrollToSlide(idx)}
+                aria-label={`View project ${idx + 1}: ${project.title}`}
+                aria-current={isActive ? 'true' : undefined}
+                className={cn(
+                  'h-2 rounded-full transition-all duration-[var(--duration-fast)]',
+                  isActive
+                    ? 'w-6 bg-[var(--color-f1-red)]'
+                    : 'w-2 bg-white/25 hover:bg-white/45',
+                )}
+              />
+            )
+          })}
+        </div>
+      )}
     </section>
   )
 }

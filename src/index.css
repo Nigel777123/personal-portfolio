@@ -1,13 +1,51 @@
 @import 'tailwindcss';
 
 @theme {
+  /* Typography */
   --font-sans: 'Rajdhani', ui-sans-serif, system-ui, sans-serif;
   --font-display: 'Orbitron', ui-sans-serif, system-ui, sans-serif;
   --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+
+  /* Core Palette — Carbon Neutrals + Disciplined Telemetry Accents */
+  --color-carbon: #0a0a0a;
+  --color-carbon-950: #0a0a0a;
+  --color-carbon-900: #111114;
+  --color-carbon-800: #18181c;
+  --color-carbon-700: #24242b;
   --color-f1-red: #e10600;
+  --color-f1-red-hover: #ff1e17;
   --color-f1-lime: #d4ff00;
   --color-f1-white: #f5f5f5;
-  --color-carbon: #0a0a0a;
+
+  /* Radii */
+  --radius-card: 0.375rem;
+  --radius-control: 0.25rem;
+  --radius-pill: 9999px;
+
+  /* Surfaces & Blur */
+  --blur-surface: 14px;
+  --blur-overlay: 20px;
+
+  /* Glows & Shadows (used selectively on primary CTAs & active states) */
+  --shadow-glow-red: 0 0 22px rgb(225 6 0 / 0.38), 0 0 44px rgb(225 6 0 / 0.14);
+  --shadow-glow-lime: 0 0 0 1px rgb(212 255 0 / 0.32), 0 0 20px rgb(212 255 0 / 0.14);
+  --shadow-surface: 0 10px 30px rgb(0 0 0 / 0.45), inset 0 1px 0 rgb(255 255 255 / 0.06);
+  --shadow-overlay: 0 18px 44px rgb(0 0 0 / 0.6), inset 0 1px 0 rgb(255 255 255 / 0.08);
+
+  /* Motion */
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --duration-fast: 160ms;
+  --duration-base: 260ms;
+  --duration-slow: 550ms;
+
+  /* Z-Index Scale */
+  --z-backdrop: 0;
+  --z-content: 10;
+  --z-rail: 35;
+  --z-hud: 40;
+  --z-navbar: 50;
+  --z-skip: 60;
+  --z-cursor: 90;
 }
 
 @layer base {
@@ -15,6 +53,9 @@
     @apply antialiased;
     overflow-x: clip;
     scroll-padding-top: 5.5rem;
+    color-scheme: dark;
+    scrollbar-width: thin;
+    scrollbar-color: rgb(255 255 255 / 0.18) var(--color-carbon-950);
   }
 
   html.lenis,
@@ -27,27 +68,26 @@
   }
 
   body {
-    @apply bg-neutral-950 font-sans text-zinc-100;
+    @apply font-sans text-zinc-100;
+    font-size: 1.0625rem;
+    line-height: 1.6;
     overflow-x: clip;
     overscroll-behavior-x: none;
-    background-color: #0a0a0a;
+    background-color: var(--color-carbon-950);
     background-image:
       repeating-linear-gradient(
         -45deg,
         transparent,
-        transparent 2px,
-        rgb(255 255 255 / 0.015) 2px,
-        rgb(255 255 255 / 0.015) 4px
+        transparent 3px,
+        rgb(255 255 255 / 0.012) 3px,
+        rgb(255 255 255 / 0.012) 6px
       ),
-      repeating-linear-gradient(
-        45deg,
-        transparent,
-        transparent 2px,
-        rgb(255 255 255 / 0.01) 2px,
-        rgb(255 255 255 / 0.01) 4px
-      ),
-      radial-gradient(ellipse 90% 60% at 50% -10%, rgb(225 6 0 / 0.12), transparent 55%),
-      radial-gradient(ellipse 50% 40% at 100% 50%, rgb(212 255 0 / 0.04), transparent);
+      radial-gradient(ellipse 75% 45% at 50% -12%, rgb(225 6 0 / 0.075), transparent 60%);
+  }
+
+  /* Anchored sections stay clear of the fixed navbar */
+  section[id] {
+    scroll-margin-top: 5.5rem;
   }
 
   img,
@@ -58,48 +98,131 @@
     max-width: 100%;
   }
 
+  /* Custom Selection */
   ::selection {
-    @apply bg-[#E10600]/50 text-white;
+    background-color: rgb(225 6 0 / 0.45);
+    color: var(--color-f1-white);
+  }
+
+  /* Unified Accessible Focus Ring */
+  :focus-visible {
+    outline: 2px solid var(--color-f1-red);
+    outline-offset: 2px;
+    box-shadow: 0 0 0 4px rgb(255 255 255 / 0.14);
+  }
+
+  /* Thin Dark Scrollbar (WebKit) */
+  ::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+
+  ::-webkit-scrollbar-track {
+    background: var(--color-carbon-950);
+  }
+
+  ::-webkit-scrollbar-thumb {
+    background: rgb(255 255 255 / 0.16);
+    border-radius: 9999px;
+    border: 2px solid var(--color-carbon-950);
+  }
+
+  ::-webkit-scrollbar-thumb:hover {
+    background: rgb(225 6 0 / 0.65);
   }
 }
 
 @layer utilities {
+  /* Typography Helpers */
   .font-display {
     font-family: var(--font-display);
   }
 
   .font-mono-data {
     font-family: var(--font-mono);
+    letter-spacing: 0.08em;
   }
 
+  .type-hero {
+    font-family: var(--font-display);
+    font-size: clamp(2.15rem, 5.6vw, 4.5rem);
+    line-height: 1.04;
+    letter-spacing: 0.04em;
+    text-wrap: balance;
+  }
+
+  .type-section-title {
+    font-family: var(--font-display);
+    font-size: clamp(1.75rem, 3.6vw, 2.85rem);
+    line-height: 1.12;
+    letter-spacing: 0.04em;
+    text-wrap: balance;
+  }
+
+  .type-body {
+    font-size: clamp(1.0625rem, 1.15vw, 1.125rem);
+    line-height: 1.6;
+    max-width: 65ch;
+    text-wrap: pretty;
+  }
+
+  .type-kicker {
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    line-height: 1.2;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  /* Brand Accent Text & Glows */
   .f1-gradient-text {
-    @apply bg-gradient-to-r from-[#E10600] via-white to-[#d4ff00] bg-clip-text text-transparent;
+    background: linear-gradient(95deg, #ffffff 0%, #f5f5f5 62%, #e10600 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
   }
 
   .f1-red-glow {
-    box-shadow: 0 0 24px rgb(225 6 0 / 0.45), 0 0 48px rgb(225 6 0 / 0.15);
+    box-shadow: var(--shadow-glow-red);
   }
 
   .f1-tire-glow {
-    box-shadow:
-      0 0 0 1px rgb(212 255 0 / 0.35),
-      0 0 28px rgb(212 255 0 / 0.2),
-      inset 0 0 20px rgb(225 6 0 / 0.08);
+    box-shadow: var(--shadow-glow-lime);
   }
 
-  .glass-hud {
-    @apply border border-white/10 bg-neutral-950/85 backdrop-blur-xl;
+  /* 3-Tier Unified Surface System */
+  .surface-base {
+    background-color: rgb(17 17 20 / 0.72);
+    border: 1px solid rgb(255 255 255 / 0.08);
+    border-radius: var(--radius-card);
+    backdrop-filter: blur(var(--blur-surface));
+    box-shadow: var(--shadow-surface);
   }
 
+  .surface-raised,
   .glass-pit {
-    @apply border border-white/10 bg-neutral-900/70 backdrop-blur-md;
+    background-color: rgb(20 20 24 / 0.78);
+    border: 1px solid rgb(255 255 255 / 0.1);
+    border-radius: var(--radius-card);
+    backdrop-filter: blur(var(--blur-surface));
+    box-shadow: var(--shadow-surface);
+  }
+
+  .surface-overlay,
+  .glass-hud {
+    background-color: rgb(12 12 15 / 0.88);
+    border: 1px solid rgb(255 255 255 / 0.12);
+    border-radius: var(--radius-card);
+    backdrop-filter: blur(var(--blur-overlay));
+    box-shadow: var(--shadow-overlay);
   }
 
   .checkered-active {
-    background-image: linear-gradient(45deg, #111 25%, transparent 25%),
-      linear-gradient(-45deg, #111 25%, transparent 25%),
-      linear-gradient(45deg, transparent 75%, #111 75%),
-      linear-gradient(-45deg, transparent 75%, #111 75%);
+    background-image:
+      linear-gradient(45deg, rgb(255 255 255 / 0.06) 25%, transparent 25%),
+      linear-gradient(-45deg, rgb(255 255 255 / 0.06) 25%, transparent 25%),
+      linear-gradient(45deg, transparent 75%, rgb(255 255 255 / 0.06) 75%),
+      linear-gradient(-45deg, transparent 75%, rgb(255 255 255 / 0.06) 75%);
     background-size: 8px 8px;
     background-position:
       0 0,
@@ -108,11 +231,45 @@
       -4px 0;
   }
 
+  /* Standardized Vertical Rhythm */
   .section-padding {
-    @apply px-4 py-16 sm:px-6 sm:py-20 lg:px-8 lg:py-28;
+    padding-block: clamp(4.5rem, 9vw, 8.25rem);
+    padding-inline: clamp(1rem, 3.5vw, 2rem);
   }
 
   .racing-stripe {
-    @apply h-1 w-full bg-gradient-to-r from-[#E10600] via-[#d4ff00] to-white;
+    height: 2px;
+    width: 100%;
+    background: linear-gradient(90deg, var(--color-f1-red) 0%, rgb(255 255 255 / 0.25) 65%, transparent 100%);
+  }
+
+  /* Skip to Content Link */
+  .skip-link {
+    position: fixed;
+    top: -100%;
+    left: 1rem;
+    z-index: var(--z-skip);
+    padding: 0.625rem 1rem;
+    border-radius: var(--radius-control);
+    background-color: var(--color-f1-red);
+    color: var(--color-f1-white);
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    transition: top var(--duration-fast) var(--ease-out-expo);
+  }
+
+  .skip-link:focus {
+    top: 1rem;
+  }
+
+  /* Hide scrollbar for mobile horizontal snap carousels */
+  .no-scrollbar {
+    scrollbar-width: none;
+  }
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
   }
 }

@@ -35,13 +35,13 @@ export function TrackMapLogo() {
 
   return (
     <motion.div
-      className="group relative h-10 w-[72px] overflow-hidden rounded-sm border border-white/10 bg-neutral-950/75 p-1.5"
-      whileHover={{ scale: 1.03 }}
+      className="group relative h-8 w-[58px] shrink-0 sm:h-9 sm:w-[64px]"
+      whileHover={{ scale: 1.04 }}
       transition={{ duration: 0.2, ease: 'easeOut' }}
       aria-label="Track progress"
       role="img"
     >
-      <svg viewBox="0 0 152 88" className="h-full w-full" aria-hidden>
+      <svg viewBox="0 0 152 88" className="h-full w-full overflow-visible" aria-hidden>
         <defs>
           <filter id="track-dot-glow" x="-100%" y="-100%" width="300%" height="300%">
             <feGaussianBlur stdDeviation="2.4" result="blur" />
@@ -56,35 +56,32 @@ export function TrackMapLogo() {
           ref={pathRef}
           d={TRACK_PATH}
           fill="none"
-          stroke="rgba(82, 82, 91, 0.9)"
-          strokeWidth="4"
+          stroke="rgba(161, 161, 170, 0.45)"
+          strokeWidth="4.2"
           strokeLinecap="round"
           strokeLinejoin="round"
-          className="transition-all duration-300 group-hover:stroke-[rgba(161,161,170,0.95)]"
+          className="transition-all duration-300 group-hover:stroke-[rgba(228,228,231,0.7)]"
         />
 
         <motion.path
           d={TRACK_PATH}
           fill="none"
           stroke="#E10600"
-          strokeWidth="2.3"
+          strokeWidth="2.8"
           strokeLinecap="round"
           strokeLinejoin="round"
           style={{ pathLength: smoothProgress }}
-          className="opacity-80"
+          className="opacity-90"
         />
 
         <motion.circle
           cx={dotX}
           cy={dotY}
-          r="4"
+          r="4.2"
           fill="#E10600"
           filter="url(#track-dot-glow)"
-          className="drop-shadow-[0_0_8px_#E10600]"
         />
       </svg>
-
-      <div className="pointer-events-none absolute inset-0 rounded-sm ring-1 ring-inset ring-white/5 transition-colors duration-300 group-hover:ring-[#E10600]/30" />
     </motion.div>
   )
 }

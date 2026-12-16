@@ -1,4 +1,5 @@
-import { AnimatePresence, motion, useTransform } from 'framer-motion'
+import { AnimatePresence, motion, useReducedMotion, useTransform } from 'framer-motion'
+import { DURATION, EASE_OUT_EXPO } from '../../config/motion'
 import { useF1Scroll } from '../../context/F1ScrollContext'
 import { useMotionValueDisplay } from '../../hooks/useMotionValueDisplay'
 
@@ -10,6 +11,7 @@ interface SpeedometerHUDProps {
 }
 
 export function SpeedometerHUD({ isVisible }: SpeedometerHUDProps) {
+  const reducedMotion = useReducedMotion()
   const { speedKmh, gaugeProgress, gear, maxSpeed } = useF1Scroll()
   const speed = useMotionValueDisplay(speedKmh)
   const dashOffset = useTransform(gaugeProgress, (p) => CIRCUMFERENCE * (1 - p))
@@ -17,21 +19,21 @@ export function SpeedometerHUD({ isVisible }: SpeedometerHUDProps) {
   return (
     <AnimatePresence>
       {isVisible && (
-        <motion.div
+        <motion.aside
           key="telemetry-hud"
-          initial={{ opacity: 0, y: 50, scale: 0.95 }}
+          initial={reducedMotion ? false : { opacity: 0, y: 18, scale: 0.96 }}
           animate={{ opacity: 1, y: 0, scale: 1 }}
-          exit={{ opacity: 0, y: 50, scale: 0.95 }}
-          transition={{ type: 'spring', stiffness: 300, damping: 25 }}
-          className="fixed bottom-3 right-3 z-50 sm:bottom-4 sm:right-4"
-          aria-live="polite"
-          aria-label={`Speed ${speed} kilometers per hour, gear ${gear}`}
+          exit={reducedMotion ? { opacity: 0 } : { opacity: 0, y: 18, scale: 0.96 }}
+          transition={{ duration: DURATION.fast, ease: EASE_OUT_EXPO }}
+          className="fixed bottom-[max(0.75rem,env(safe-area-inset-bottom))] right-[max(0.75rem,env(safe-area-inset-right))] z-[var(--z-hud)] sm:bottom-5 sm:right-5"
+          aria-live="off"
+          aria-label={`Telemetry HUD: speed ${speed} kilometers per hour, gear ${gear}`}
         >
-          <div className="glass-hud relative rounded-xl p-2 shadow-2xl f1-red-glow sm:p-3">
-            <div className="racing-stripe absolute inset-x-0 top-0 rounded-t-2xl opacity-80" />
+          <div className="surface-overlay relative overflow-hidden p-2.5 sm:p-3">
+            <div className="racing-stripe absolute inset-x-0 top-0 opacity-80" aria-hidden />
 
-            <div className="flex items-center gap-2 pt-0.5">
-              <div className="relative h-20 w-20 sm:h-20 sm:w-20">
+            <div className="flex items-center gap-2.5 pt-0.5">
+              <div className="relative h-16 w-16 sm:h-20 sm:w-20">
                 <svg className="-rotate-90" viewBox="0 0 100 100" aria-hidden>
                   <circle
                     cx="50"
@@ -46,61 +48,36 @@ export function SpeedometerHUD({ isVisible }: SpeedometerHUDProps) {
                     cy="50"
                     r={RADIUS}
                     fill="none"
-                    stroke="#E10600"
+                    stroke="var(--color-f1-red)"
                     strokeWidth="6"
                     strokeLinecap="round"
                     strokeDasharray={CIRCUMFERENCE}
                     style={{ strokeDashoffset: dashOffset }}
                   />
-                  <circle
-                    cx="50"
-                    cy="50"
-                    r={RADIUS}
-                    fill="none"
-                    stroke="#d4ff00"
-                    strokeWidth="1"
-                    strokeOpacity="0.25"
-                    strokeDasharray="4 8"
-                  />
                 </svg>
                 <div className="absolute inset-0 flex flex-col items-center justify-center">
-                  <span className="font-mono-data text-[8px] uppercase tracking-widest text-zinc-500">
-                    KM/H
-                  </span>
-                  <span className="font-display text-xl font-bold tabular-nums text-white sm:text-2xl">
+                  <span className="font-mono-data text-[8px] uppercase text-zinc-400">KM/H</span>
+                  <span className="font-display text-lg font-bold tabular-nums text-[var(--color-f1-white)] sm:text-xl">
                     {speed}
                   </span>
                 </div>
               </div>
 
-              <div className="flex flex-col gap-1.5 border-l border-white/10 pl-2.5">
+              <div className="flex flex-col gap-1 border-l border-white/10 pl-2.5">
                 <div>
-                  <p className="font-mono-data text-[8px] uppercase tracking-widest text-zinc-500">
-                    Gear
-                  </p>
-                  <motion.p
-                    key={gear}
-                    initial={{ scale: 1.4, opacity: 0 }}
-                    animate={{ scale: 1, opacity: 1 }}
-                    className="font-display text-3xl font-black text-[#d4ff00] sm:text-4xl"
-                  >
+                  <p className="font-mono-data text-[9px] uppercase text-zinc-400">Gear</p>
+                  <p className="font-display text-2xl font-extrabold tabular-nums text-[var(--color-f1-lime)] sm:text-3xl">
                     {gear}
-                  </motion.p>
+                  </p>
                 </div>
                 <div>
-                  <p className="font-mono-data text-[8px] uppercase tracking-widest text-zinc-500">
-                    Max
-                  </p>
-                  <p className="font-mono-data text-xs tabular-nums text-zinc-300">{maxSpeed}</p>
+                  <p className="font-mono-data text-[9px] uppercase text-zinc-400">Max</p>
+                  <p className="font-mono-data text-xs tabular-nums text-zinc-200">{maxSpeed}</p>
                 </div>
               </div>
             </div>
-
-            <p className="mt-1 text-center font-mono-data text-[7px] uppercase tracking-[0.18em] text-zinc-600">
-              Telemetry HUD
-            </p>
           </div>
-        </motion.div>
+        </motion.aside>
       )}
     </AnimatePresence>
   )

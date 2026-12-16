@@ -151,7 +151,7 @@ export function HeroVideoBackdrop({
 
     const prefetch = () => {
       load(target)
-      if (reducedMotion) return
+      if (reducedMotion || pausedRef.current) return
       for (let d = 1; d <= 5; d++) {
         load(target + d)
         load(target - d)
@@ -212,6 +212,9 @@ export function HeroVideoBackdrop({
           <img
             src="/frames/desktop/0060.webp"
             alt=""
+            width={1920}
+            height={1080}
+            decoding="async"
             className="h-auto w-full object-contain sm:h-full sm:object-cover"
             fetchPriority="high"
           />
@@ -255,6 +258,9 @@ export function HeroVideoBackdrop({
           <img
             src="/frames/desktop/0060.webp"
             alt=""
+            width={1920}
+            height={1080}
+            decoding="async"
             className="h-auto w-full object-contain sm:h-full sm:object-cover"
             fetchPriority="high"
           />
