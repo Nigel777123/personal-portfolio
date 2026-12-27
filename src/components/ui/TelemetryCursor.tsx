@@ -53,7 +53,9 @@ export function TelemetryCursor() {
       mx = e.clientX
       my = e.clientY
 
-      const locked = isInteractiveElement(e.target)
+      // `garageHover` is set by the 3D garage hotspots (canvas objects are not DOM elements)
+      const garageHover = document.body.dataset.garageHover === 'true'
+      const locked = isInteractiveElement(e.target) || garageHover
       const isLink =
         e.target instanceof HTMLElement && e.target.tagName === 'A'
       applyColor(locked, isLink)

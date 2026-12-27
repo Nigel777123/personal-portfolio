@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react'
-import { useScroll, useSpring, useVelocity } from 'framer-motion'
+import { useReducedMotion, useScroll, useSpring, useVelocity } from 'framer-motion'
 
 type ParticleLayer = 0 | 1 | 2
 
@@ -17,8 +17,8 @@ type Particle = {
   layer: ParticleLayer
 }
 
-const MAX_PARTICLES_MOBILE = 30
-const MAX_PARTICLES_DESKTOP = 50
+const MAX_PARTICLES_MOBILE = 20
+const MAX_PARTICLES_DESKTOP = 36
 
 function randomBetween(min: number, max: number) {
   return min + Math.random() * (max - min)
@@ -30,11 +30,11 @@ function createParticle(layer: ParticleLayer, width: number, height: number): Pa
       x: Math.random() * width,
       y: Math.random() * height,
       baseX: Math.random() * width,
-      size: randomBetween(0.5, 1),
-      opacity: 0.05,
-      speed: randomBetween(0.04, 0.12),
+      size: randomBetween(0.6, 1),
+      opacity: 0.04,
+      speed: randomBetween(0.04, 0.1),
       driftSpeed: randomBetween(0.0015, 0.003),
-      driftAmplitude: randomBetween(2, 8),
+      driftAmplitude: randomBetween(2, 6),
       driftPhase: Math.random() * Math.PI * 2,
       twinklePhase: Math.random() * Math.PI * 2,
       layer,
@@ -46,11 +46,11 @@ function createParticle(layer: ParticleLayer, width: number, height: number): Pa
       x: Math.random() * width,
       y: Math.random() * height,
       baseX: Math.random() * width,
-      size: 1.5,
-      opacity: 0.1,
-      speed: randomBetween(0.12, 0.22),
-      driftSpeed: randomBetween(0.002, 0.004),
-      driftAmplitude: randomBetween(5, 13),
+      size: 1.4,
+      opacity: 0.07,
+      speed: randomBetween(0.1, 0.18),
+      driftSpeed: randomBetween(0.002, 0.0035),
+      driftAmplitude: randomBetween(4, 10),
       driftPhase: Math.random() * Math.PI * 2,
       twinklePhase: Math.random() * Math.PI * 2,
       layer,
@@ -61,11 +61,11 @@ function createParticle(layer: ParticleLayer, width: number, height: number): Pa
     x: Math.random() * width,
     y: Math.random() * height,
     baseX: Math.random() * width,
-    size: randomBetween(2, 3),
-    opacity: 0.15,
-    speed: randomBetween(0.22, 0.4),
-    driftSpeed: randomBetween(0.003, 0.006),
-    driftAmplitude: randomBetween(8, 18),
+    size: randomBetween(1.8, 2.4),
+    opacity: 0.1,
+    speed: randomBetween(0.18, 0.3),
+    driftSpeed: randomBetween(0.0025, 0.005),
+    driftAmplitude: randomBetween(6, 14),
     driftPhase: Math.random() * Math.PI * 2,
     twinklePhase: Math.random() * Math.PI * 2,
     layer,
@@ -80,6 +80,7 @@ function buildParticles(width: number, height: number, count: number) {
 }
 
 export function F1DataDustBackground() {
+  const reducedMotion = useReducedMotion()
   const canvasRef = useRef<HTMLCanvasElement | null>(null)
   const particlesRef = useRef<Particle[]>([])
   const dimensionsRef = useRef({ width: 0, height: 0, dpr: 1 })
@@ -89,25 +90,22 @@ export function F1DataDustBackground() {
   const { scrollY } = useScroll()
   const scrollVelocity = useVelocity(scrollY)
   const smoothVelocity = useSpring(scrollVelocity, {
-    stiffness: 400,
+    stiffness: 350,
     damping: 50,
   })
 
   useEffect(() => {
+    if (reducedMotion) return
     const canvas = canvasRef.current
-    if (!canvas || typeof window === 'undefined') {
-      return
-    }
+    if (!canvas || typeof window === 'undefined') return
 
     const context = canvas.getContext('2d', { alpha: true })
-    if (!context) {
-      return
-    }
+    if (!context) return
 
     const measure = () => {
       const width = window.innerWidth
       const height = window.innerHeight
-      const dpr = Math.max(window.devicePixelRatio || 1, 1)
+      const dpr = Math.min(window.devicePixelRatio || 1, 2)
 
       dimensionsRef.current = { width, height, dpr }
       canvas.width = Math.floor(width * dpr)
@@ -126,31 +124,30 @@ export function F1DataDustBackground() {
     resizeObserver.observe(document.documentElement)
 
     const render = () => {
+      if (document.hidden) {
+        animationFrameRef.current = null
+        return
+      }
+
       const { width, height } = dimensionsRef.current
       const particles = particlesRef.current
       const scrollBoost = smoothVelocity.get()
-      const scrollIntensity = Math.min(Math.abs(scrollBoost) / 2200, 2.8)
+      const scrollIntensity = Math.min(Math.abs(scrollBoost) / 2200, 2.2)
       const direction = scrollBoost >= 0 ? 1 : -1
 
       timeRef.current += 0.016
-
       context.clearRect(0, 0, width, height)
 
       for (let i = 0; i < particles.length; i += 1) {
         const particle = particles[i]
-        const depthWeight = particle.layer === 0 ? 0.35 : particle.layer === 1 ? 0.7 : 1.15
-        const velocityModifier = 1 + scrollIntensity * depthWeight * 2.1
+        const depthWeight = particle.layer === 0 ? 0.35 : particle.layer === 1 ? 0.7 : 1.1
+        const velocityModifier = 1 + scrollIntensity * depthWeight * 1.8
         const upwardAcceleration =
-          particle.layer === 0
-            ? 0.018
-            : particle.layer === 1
-              ? 0.05
-              : 0.09
+          particle.layer === 0 ? 0.015 : particle.layer === 1 ? 0.04 : 0.075
 
         particle.y -= particle.speed * velocityModifier + upwardAcceleration
-
         if (direction > 0) {
-          particle.y -= scrollIntensity * depthWeight * (particle.layer === 2 ? 2.6 : particle.layer === 1 ? 1.6 : 0.9)
+          particle.y -= scrollIntensity * depthWeight * (particle.layer === 2 ? 2 : 1.1)
         }
 
         if (particle.y < -10) {
@@ -160,44 +157,43 @@ export function F1DataDustBackground() {
           particle.driftPhase = Math.random() * Math.PI * 2
         }
 
-        if (particle.x < -24) {
-          particle.x = width + randomBetween(4, 16)
-          particle.baseX = particle.x
-        } else if (particle.x > width + 24) {
-          particle.x = -randomBetween(4, 16)
-          particle.baseX = particle.x
-        }
-
         particle.driftPhase += particle.driftSpeed
         particle.twinklePhase += 0.006 + particle.layer * 0.002
 
         const drift = Math.sin(timeRef.current * 0.8 + particle.driftPhase) * particle.driftAmplitude
-        const shimmer = 0.85 + Math.sin(timeRef.current * 1.8 + particle.twinklePhase) * 0.08
-
-        const renderX = particle.baseX + drift
-        const renderY = particle.y
+        const shimmer = 0.85 + Math.sin(timeRef.current * 1.6 + particle.twinklePhase) * 0.08
 
         context.beginPath()
-        context.fillStyle = `rgba(212, 255, 0, ${particle.opacity * shimmer})`
-        context.arc(renderX, renderY, particle.size, 0, Math.PI * 2)
+        context.fillStyle = `rgba(245, 245, 245, ${particle.opacity * shimmer})`
+        context.arc(particle.baseX + drift, particle.y, particle.size, 0, Math.PI * 2)
         context.fill()
       }
 
       animationFrameRef.current = window.requestAnimationFrame(render)
     }
 
+    const onVisibilityChange = () => {
+      if (!document.hidden && animationFrameRef.current === null) {
+        animationFrameRef.current = window.requestAnimationFrame(render)
+      }
+    }
+
+    document.addEventListener('visibilitychange', onVisibilityChange)
     animationFrameRef.current = window.requestAnimationFrame(render)
 
     return () => {
       resizeObserver.disconnect()
+      document.removeEventListener('visibilitychange', onVisibilityChange)
       if (animationFrameRef.current !== null) {
         window.cancelAnimationFrame(animationFrameRef.current)
       }
     }
-  }, [smoothVelocity])
+  }, [reducedMotion, smoothVelocity])
+
+  if (reducedMotion) return null
 
   return (
-    <div className="fixed inset-0 -z-10 pointer-events-none" aria-hidden>
+    <div className="pointer-events-none fixed inset-0 -z-10" aria-hidden>
       <canvas ref={canvasRef} className="h-full w-full" />
     </div>
   )
